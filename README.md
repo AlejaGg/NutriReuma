@@ -27,6 +27,9 @@
 [Docs](#documentación-adicional)
 
 </div>
+<p align="center">
+  <img src="./programa.gif" alt="Flujo de arquitectura de NutriReuma" width="100%" />
+</p>
 
 ---
 
