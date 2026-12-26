@@ -26,7 +26,7 @@
 - **Edge Functions:** Deno/TypeScript para funciones serverless autenticadas.
 
 <p align="center">
-  <img src="./docs/assets/arquitectura-capas.png" alt="Diagrama de arquitectura por capas de NutriReuma" width="100%" />
+  <img src="./arqui.png" alt="Diagrama de arquitectura por capas de NutriReuma" width="40%" />
 </p>
 
 <details>
