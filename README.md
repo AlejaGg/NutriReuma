@@ -1,29 +1,31 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="NutriReuma Banner" width="100%" />
+<img src="./docs/banner.svg" alt="NutriReuma Banner" width="100%" />
 
-<p>
-  <a href="#-arquitectura-del-sistema"><img src="https://img.shields.io/badge/Arquitectura-Hexagonal-0F172A?style=for-the-badge" alt="Arquitectura"></a>
-  <a href="#-roles-y-experiencias"><img src="https://img.shields.io/badge/Roles-4_Perfiles-2DD4BF?style=for-the-badge&labelColor=0F172A" alt="Roles"></a>
-  <a href="#-arranque-rápido"><img src="https://img.shields.io/badge/Arranque-Rápido-FB923C?style=for-the-badge&labelColor=0F172A" alt="Arranque"></a>
-  <a href="#-seguridad-y-control-clínico"><img src="https://img.shields.io/badge/Seguridad-RLS_+_JWT-10B981?style=for-the-badge&labelColor=0F172A" alt="Seguridad"></a>
-</p>
+<br>
 
-<p>
-  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/FastAPI-ORJSON-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Flutter-Dart_3.3+-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter">
-  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
-  <img src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white" alt="CI">
-</p>
+<a href="#arquitectura-del-sistema"><img src="https://img.shields.io/badge/Arquitectura-Hexagonal-0F172A?style=for-the-badge" alt="Arquitectura"></a>
+<a href="#roles-y-experiencias"><img src="https://img.shields.io/badge/Roles-4_Perfiles-2DD4BF?style=for-the-badge&labelColor=0F172A" alt="Roles"></a>
+<a href="#arranque-rápido"><img src="https://img.shields.io/badge/Arranque-Rápido-FB923C?style=for-the-badge&labelColor=0F172A" alt="Arranque"></a>
+<a href="#seguridad-y-control-clínico"><img src="https://img.shields.io/badge/Seguridad-RLS_+_JWT-10B981?style=for-the-badge&labelColor=0F172A" alt="Seguridad"></a>
 
-[Qué es](#-qué-es-nutrireuma) •
-[Roles](#-roles-y-experiencias) •
-[Arquitectura](#-arquitectura-del-sistema) •
-[Pipeline Clínico](#-pipeline-clínico-y-esquemas) •
-[Arranque](#-arranque-rápido) •
-[Seguridad](#-seguridad-y-control-clínico) •
-[Docs](#-documentación-adicional)
+<br>
+
+<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/FastAPI-ORJSON-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+<img src="https://img.shields.io/badge/Flutter-Dart_3.3+-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter">
+<img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+<img src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white" alt="CI">
+
+<br>
+
+[Qué es](#qué-es-nutrireuma) •
+[Roles](#roles-y-experiencias) •
+[Arquitectura](#arquitectura-del-sistema) •
+[Pipeline Clínico](#pipeline-clínico-y-esquemas) •
+[Arranque](#arranque-rápido) •
+[Seguridad](#seguridad-y-control-clínico) •
+[Docs](#documentación-adicional)
 
 </div>
 
@@ -63,7 +65,7 @@
 ## Arquitectura del Sistema
 
 <p align="center">
-  <img src="docs/assets/arquitectura.svg" alt="Arquitectura Hexagonal NutriReuma" width="100%" />
+  <img src="./docs/arquitectura.svg" alt="Arquitectura Hexagonal NutriReuma" width="100%" />
 </p>
 
 ### Secuencia de una recomendación segura
@@ -71,20 +73,23 @@
 ```mermaid
 sequenceDiagram
     autonumber
-    actor T as Tutor / Nutricionista
-    participant F as Flutter (Dio)
-    participant B as FastAPI (api → aplicacion → domain)
+    actor T as Tutor o Nutricionista
+    participant F as Flutter Dio
+    participant B as FastAPI API
     participant A as Supabase Auth
-    participant P as PostgreSQL (RLS)
+    participant P as PostgreSQL RLS
 
-    T->>F: Solicita plan o reemplazo nutricional
-    F->>B: GET/POST /api/v1/... + Bearer JWT
-    B->>A: Verifica firma del token (fail-closed)
-    A-->>B: sub válido
-    B->>P: Consulta rol autoritativo + validación IDOR
-    B->>B: Aplica reglas OMS, alergias y heurística reumática
-    B-->>F: Respuesta validada (ORJSONResponse)
-    F-->>T: Plan seguro + ventana horaria (America/Guayaquil)
+    T->>F: Solicita plan o reemplazo
+    F->>B: Solicitud REST con Bearer JWT
+    B->>A: Verifica firma del token fail-closed
+    A-->>B: Token valido y sub
+    B->>P: Consulta rol y valida IDOR
+    P-->>B: Permisos confirmados
+    rect rgb(19, 42, 46)
+        B->>B: Aplica OMS, alergias y reglas
+    end
+    B-->>F: Respuesta ORJSONResponse
+    F-->>T: Plan seguro y hora America/Guayaquil
 ```
 
 ---
@@ -92,7 +97,7 @@ sequenceDiagram
 ## Pipeline Clínico y Esquemas
 
 <p align="center">
-  <img src="docs/assets/pipeline-clinico.svg" alt="Pipeline Clínico y Esquemas PostgreSQL" width="100%" />
+  <img src="./docs/pipeline-clinico.svg" alt="Pipeline Clínico y Esquemas PostgreSQL" width="100%" />
 </p>
 
 - **Esquemas PostgreSQL (`supabase/`):** `usuarios`, `clinico`, `nutricion`, `interaccion`, `heuristico`, `referencia`, `seguridad`.
