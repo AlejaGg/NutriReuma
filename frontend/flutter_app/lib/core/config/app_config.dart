@@ -12,7 +12,7 @@ class AppConfig {
   static String get fastApiBaseUrl {
     const url = String.fromEnvironment(
       "FASTAPI_BASE_URL",
-      defaultValue: "https://programatesis-production.up.railway.app/api/v1",
+      defaultValue: "https://programatesis-production-8685.up.railway.app/api/v1",
     );
     return url.endsWith("/") ? url : "$url/";
   }
