@@ -8,7 +8,6 @@
 <a href="#roles-y-experiencias"><img src="https://img.shields.io/badge/Roles-4_Perfiles-2DD4BF?style=for-the-badge&labelColor=0F172A" alt="Roles"></a>
 <a href="#arranque-rápido"><img src="https://img.shields.io/badge/Arranque-Rápido-FB923C?style=for-the-badge&labelColor=0F172A" alt="Arranque"></a>
 <a href="#seguridad-y-control-clínico"><img src="https://img.shields.io/badge/Seguridad-RLS_+_JWT-10B981?style=for-the-badge&labelColor=0F172A" alt="Seguridad"></a>
-
 <br>
 
 <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
