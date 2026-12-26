@@ -1,192 +1,119 @@
-# ARQUITECTURA COMPLETA - REUMA NUTRI
+# Arquitectura Completa — NutriReuma
+
+> **Versión:** 1.1.0 · **Actualizado:** 25/12/2026 · **Dominio:** Soporte nutricional clínico pediátrico en enfermedades reumáticas
+
+[1. Visión General](#1-visión-general-de-la-arquitectura) •
+[2. Backend FastAPI](#2-backend--arquitectura-por-capas) •
+[3. Frontend Flutter](#3-frontend--arquitectura-flutter) •
+[4. Base de Datos](#4-base-de-datos) •
+[5. Edge Functions](#5-supabase-edge-functions) •
+[6. Flujo de Datos](#6-flujo-de-datos-completo) •
+[7. Mapeo API ↔ BD](#7-mapeo-frontend--backend) •
+[8. Stack y Versiones](#8-tecnologías-y-versiones) •
+[9. Patrones](#9-patrones-de-diseño-implementados) •
+[10. Calidad](#10-consideraciones-de-calidad)
 
 ---
 
-## 1. VISIÓN GENERAL DE LA ARQUITECTURA
+## 1. Visión General de la Arquitectura
 
-**Reuma Nutri** es un sistema experto de soporte nutricional para pacientes pediátricos con enfermedades reumáticas. Su arquitectura sigue un modelo **por capas** que combina:
+**NutriReuma** es un sistema experto multiplataforma de soporte nutricional para pacientes pediátricos con enfermedades reumáticas. Combina una arquitectura **por capas** en el backend, módulos por rol en el frontend, persistencia relacional en PostgreSQL y controles de seguridad por capas.
 
-- **Backend:** Arquitectura por Capas (Presentación → Aplicación → Dominio → Infraestructura) con FastAPI (Python)
-- **Frontend:** Arquitectura basada en módulos por rol con Flutter (Dart)
-- **Base de datos:** PostgreSQL en Supabase con extensiones
-- **Autenticación:** Supabase Auth con JWT + validación asimétrica/simétrica
-- **Edge Functions:** Deno/TypeScript para lógica desatendida
+- **Backend:** FastAPI (Python 3.11+) con separación `api` → `aplicacion` → `domain` → `infraestructura`.
+- **Frontend:** Flutter (Dart `>=3.3.0`) con organización *feature-first* y registro modular por rol.
+- **Base de datos:** PostgreSQL 17.6 en Supabase con esquemas segmentados, vistas y políticas RLS.
+- **Autenticación:** Supabase Auth con JWT y validación de sesión.
+- **Edge Functions:** Deno/TypeScript para funciones serverless autenticadas.
 
-```
+<p align="center">
+  <img src="./docs/assets/arquitectura-capas.png" alt="Diagrama de arquitectura por capas de NutriReuma" width="100%" />
+</p>
+
+<details>
+<summary><b>Mapa ASCII de referencia rápida (Frontend, Backend y Supabase)</b></summary>
+
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        FRONTEND (Flutter)                           │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐           │
-│  │  Admin   │  │  Médico  │  │Nutricion.│  │  Tutor   │           │
-│  │  Módulos │  │  Módulos │  │ Módulos  │  │  Módulos │           │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘           │
-│       └──────────────┴─────────────┴──────────────┘                │
-│                        │                                            │
-│              ┌─────────┴──────────┐                                │
-│              │   Role Shell +     │                                │
-│              │  Module Registry   │                                │
-│              └─────────┬──────────┘                                │
-│                        │                                            │
-│              ┌─────────┴──────────┐                                │
-│              │    Riverpod        │                                │
-│              │(State Management)  │                                │
-│              └─────────┬──────────┘                                │
-│                        │                                            │
-│              ┌─────────┴──────────┐                                │
-│              │  Dio API Client    │                                │
-│              │  Supabase Client   │                                │
-│              └─────────┬──────────┘                                │
-└────────────────────────┼────────────────────────────────────────────┘
-                         │ HTTP (JSON)
-                         ▼
+│  [Admin]  [Médico]  [Nutricionista]  [Tutor]                        │
+│     └──────────────┴─────────┴──────────┘                           │
+│                         │                                           │
+│              Role Shell + Module Registry                           │
+│                         │                                           │
+│             Riverpod (State Management)                             │
+│                         │                                           │
+│             Dio API Client + Supabase Client                        │
+└─────────────────────────┼───────────────────────────────────────────┘
+                          │ HTTP (JSON / Bearer JWT)
+                          ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │                     BACKEND (FastAPI)                               │
-│                                                                     │
-│  ┌─────────────────────────────────────────────────────────────┐   │
-│  │              CAPA DE PRESENTACIÓN (API)                     │   │
-│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │   │
-│  │  │  Auth    │  │  Admin   │  │  Médico  │  │Nutricion.│   │   │
-│  │  │ Endpoints│  │ Endpoints│  │ Endpoints│  │ Endpoints│   │   │
-│  │  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │   │
-│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐                 │   │
-│  │  │  Tutor   │  │  Perfil  │  │Compatibil.│                │   │
-│  │  │ Endpoints│  │ Endpoints│  │ Endpoints│                 │   │
-│  │  └──────────┘  └──────────┘  └──────────┘                 │   │
-│  └─────────────────────────────────────────────────────────────┘   │
-│                          │                                          │
-│  ┌─────────────────────────────────────────────────────────────┐   │
-│  │              CAPA DE APLICACIÓN (Use Cases)                 │   │
-│  │  gestionar_pacientes.py      gestionar_ingredientes.py     │   │
-│  │  gestionar_control_clinico.py gestionar_variables.py       │   │
-│  │  gestionar_catalogos.py      generar_plan_automatico.py    │   │
-│  │  gestionar_perfil_usuario.py evaluar_reglas_paciente.py    │   │
-│  │  gestionar_usuarios.py       gestionar_seguimiento.py      │   │
-│  │  supervisar_adherencia.py                                 │   │
-│  └─────────────────────────────────────────────────────────────┘   │
-│                          │                                          │
-│  ┌─────────────────────────────────────────────────────────────┐   │
-│  │              CAPA DE DOMINIO                                │   │
-│  │  ┌─────────────────┐  ┌──────────────────────┐             │   │
-│  │  │   MODELOS        │  │   SERVICIOS           │             │   │
-│  │  │  paciente.py    │  │  servicio_oms.py     │             │   │
-│  │  │  usuario.py     │  │  servicio_planificador│             │   │
-│  │  │  clinico.py     │  │  servicio_heuristico │             │   │
-│  │  │  reglas.py      │  │  restricciones_      │             │   │
-│  │  │  seguimiento.py │  │  alimentarias.py     │             │   │
-│  │  │  plan_nutricional│  │  resolutor_         │             │   │
-│  │  │                 │  │  conflictos.py       │             │   │
-│  │  └─────────────────┘  └──────────────────────┘             │   │
-│  │  ┌─────────────────┐  ┌──────────────────────┐             │   │
-│  │  │   INTERFACES     │  │   EXCEPCIONES         │             │   │
-│  │  │  IRepositorio   │  │  ErrorValidacion     │             │   │
-│  │  │  Paciente       │  │  ErrorReglaNegocio   │             │   │
-│  │  │  IRepositorio   │  │  ErrorRecursoNo      │             │   │
-│  │  │  Perfil, Regla, │  │  Encontrado          │             │   │
-│  │  │  Ingrediente... │  │  ErrorDominio        │             │   │
-│  │  └─────────────────┘  └──────────────────────┘             │   │
-│  └─────────────────────────────────────────────────────────────┘   │
-│                          │                                          │
-│  ┌─────────────────────────────────────────────────────────────┐   │
-│  │           CAPA DE INFRAESTRUCTURA                            │   │
-│  │  ┌──────────────────┐  ┌──────────────────┐                 │   │
-│  │  │   REPOSITORIOS    │  │   CLIENTES        │                 │   │
-│  │  │  repositorio_    │  │  supabase/       │                 │   │
-│  │  │  paciente.py     │  │  client.py       │                 │   │
-│  │  │  repositorio_    │  │  database/db.py  │                 │   │
-│  │  │  perfil.py       │  │  (ConnectionPool) │                 │   │
-│  │  │  repositorio_    │  └──────────────────┘                 │   │
-│  │  │  regla.py        │                                        │   │
-│  │  │  repositorio_    │                                        │   │
-│  │  │  receta.py       │                                        │   │
-│  │  │  repositorio_    │                                        │   │
-│  │  │  ingrediente.py  │                                        │   │
-│  │  │  repositorio_    │                                        │   │
-│  │  │  clinico.py      │                                        │   │
-│  │  │  repositorio_    │                                        │   │
-│  │  │  seguimiento.py  │                                        │   │
-│  │  │  repositorio_    │                                        │   │
-│  │  │  composicion.py  │                                        │   │
-│  │  └──────────────────┘                                        │   │
-│  └─────────────────────────────────────────────────────────────┘   │
-└───────────┬─────────────────────────────────────────────────────────┘
-            │
-            ▼
+│  • Presentación (api/v1): auth, admin, médico, nutri, tutor, perfil │
+│  • Aplicación: casos de uso clínicos y nutricionales               │
+│  • Dominio: modelos, servicios (OMS, heurística), puertos, errores  │
+│  • Infraestructura: psycopg_pool, repositorios, cliente Supabase    │
+└─────────────────────────┼───────────────────────────────────────────┘
+                          │ SQL / RLS
+                          ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│                     SUPABASE (PostgreSQL + Edge Functions)           │
-│                                                                     │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────────┐  │
-│  │ PostgreSQL│ │   Auth   │ │ Storage  │ │ Edge Functions       │  │
-│  │(8 esquemas)│ │(23 tablas)│ │(8 tablas)│ │ plan-inteligente    │  │
-│  │ 61 tablas │ │          │ │          │ │ reemplazo-equivalente│  │
-│  │ 7 vistas  │ │          │ │          │ │ recomendacion-puntual│  │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────────────────┘  │
+│              SUPABASE (PostgreSQL + Auth + Edge Functions)          │
+│  PostgreSQL (esquemas de negocio/referencia) · Auth · Storage · EF  │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
----
+</details>
 
-## 1.1 Paradigmas de Programación
-
-El proyecto combina múltiples paradigmas de programación, aprovechando las fortalezas de cada lenguaje:
+### 1.1 Paradigmas de Programación
 
 | Paradigma | Backend (Python) | Frontend (Dart/Flutter) |
-|-----------|-----------------|------------------------|
-| **Orientado a Objetos (POO)** | Clases con herencia (`ErrorValidacion(ErrorDominio)`), encapsulamiento en repositorios y servicios | Clases con herencia (`ConsumerStatefulWidget`, `ConsumerWidget`), widgets como objetos |
-| **Programación Funcional** | Uso de `map()`, `filter()`, `List comprehensions`, funciones `staticmethod`, inmutabilidad en DTOs | `maybeWhen()`, `when()` en AsyncValue, funciones arrow, inmutabilidad con `final` |
-| **Programación Asíncrona** | `async/await` en use cases, `@asynccontextmanager` para lifespan | `FutureBuilder`, `StreamProvider`, `async/await` en providers |
-| **Programación Declarativa** | Decoradores de FastAPI (`@app.get`, `@app.exception_handler`), Pydantic `BaseSettings` | Widget tree declarativo, Riverpod providers declarativos |
-| **Programación Basada en Enumeraciones** | `Enum` vía clases de error | `enum AppRole` con extension methods (`AppRoleX`) |
-| **Programación Orientada a Interfaces** | ABC (Abstract Base Classes) en `interfaces.py` | Implicit interfaces (Duck typing) en Dart |
-| **Programación por Contratos** | Type hints estrictos, Pydantic validators | Type hints en Dart, null safety |
-| **Programación Reactiva** | No aplica | Riverpod (`StreamProvider`, `StateProvider`), `ConsumerWidget`, `ref.watch()` |
+| :--- | :--- | :--- |
+| **Orientado a objetos (POO)** | Herencia en excepciones (`ErrorValidacion(ErrorDominio)`), encapsulamiento en repositorios/servicios | `ConsumerStatefulWidget`, `ConsumerWidget`, composición de widgets |
+| **Funcional** | `map()`, `filter()`, comprehensions, `staticmethod`, DTOs inmutables | `maybeWhen()`, `when()` en `AsyncValue`, funciones flecha, `final` |
+| **Asíncrono** | `async/await` en casos de uso, `@asynccontextmanager` en lifespan | `FutureBuilder`, `StreamProvider`, `async/await` |
+| **Declarativo** | Decoradores FastAPI, Pydantic `BaseSettings` | Árbol de widgets y providers Riverpod |
+| **Basado en enumeraciones** | Códigos/estados de dominio y error | `enum AppRole` con extensiones (`AppRoleX`) |
+| **Orientado a interfaces** | ABC en `interfaces.py` | Interfaces implícitas en Dart |
+| **Por contratos** | Type hints estrictos y validadores Pydantic | Null safety y tipado estático |
+| **Reactivo** | No aplica | `StreamProvider`, `StateProvider`, `ref.watch()` |
 
-## 1.2 Estándares de Codificación
+### 1.2 Estándares de Codificación
 
-### Backend (Python)
+#### Backend (Python)
 
 | Estándar | Aplicación |
-|----------|-----------|
-| **PEP 8** | Estilo de código: snake_case, 4 espacios, líneas < 79 chars |
-| **PEP 484** | Type hints en todas las funciones y métodos |
-| **PEP 257** | Docstrings en clases y métodos públicos |
-| **PEP 20 (Zen of Python)** | Principios generales: "Explicit is better than implicit" |
-| **Convención de nombres** | `snake_case` para variables/funciones, `PascalCase` para clases, `UPPER_CASE` para constantes |
-| **Principio DRY** | Código reutilizado vía herencia (`ErrorDominio`) y composición |
-| **Principio KISS** | Funciones cortas con responsabilidad única |
-| **Convención de imports** | Estándar → Terceros → Locales (separados por línea en blanco) |
-| **Manejo de excepciones** | Excepciones de dominio con herencia, captura mínima, relanzamiento controlado |
+| :--- | :--- |
+| **PEP 8 / 484 / 257 / 20** | `snake_case`, 4 espacios, type hints, docstrings y claridad explícita |
+| **Nombres** | `snake_case` (funciones/variables), `PascalCase` (clases), `UPPER_CASE` (constantes) |
+| **DRY / KISS** | Reutilización por herencia/composición y funciones acotadas |
+| **Imports** | Estándar → terceros → locales |
+| **Excepciones** | Jerarquía de dominio con relanzamiento controlado |
 
-**Ejemplo de estilo backend (según código fuente):**
 ```python
 class ErrorValidacion(ErrorDominio):
     """Excepción lanzada cuando un modelo de dominio no cumple sus reglas."""
-    pass
+
 
 class PerfilPaciente(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    
+
     id_paciente: str
     nombre: str
     fecha_nacimiento: date
-    alergias: List[Alergia] = []
-    
-    def validar(self):
+    alergias: list[Alergia] = []
+
+    def validar(self) -> None:
         if self.fecha_nacimiento > date.today():
             raise ErrorValidacion("La fecha de nacimiento no puede ser en el futuro")
 ```
 
-### Frontend (Dart/Flutter)
+#### Frontend (Dart/Flutter)
 
 | Estándar | Aplicación |
-|----------|-----------|
-| **Effective Dart** | Guía oficial de estilo Dart |
-| **Convención de nombres** | `lowerCamelCase` para variables/funciones, `PascalCase` para clases, `snake_case` para archivos |
-| **Null safety** | Uso de `?` y `late` para variables nullable, `??` para valores por defecto |
-| **Inmutabilidad** | `final` sobre `var`/`const` para datos que no cambian |
-| **Widget tree** | Widgets pequeños y reutilizables, extracción a métodos privados `_buildX()` |
-| **Provider pattern** | Providers definidos como top-level functions, `ref.watch()` para reactividad |
-| **Patrón Repository** | Abstracción de datos en repositorios con inyección via providers |
+| :--- | :--- |
+| **Effective Dart** | `lowerCamelCase`, `PascalCase`, `snake_case` en archivos |
+| **Null safety & inmutabilidad** | Uso explícito de `?`, `??` y preferencia por `final` |
+| **UI & estado** | Extracción a métodos `_buildX()`, providers top-level y repositorios inyectados |
 
-**Ejemplo de estilo frontend (según código fuente):**
 ```dart
 final appRoleProvider = FutureProvider<AppRole>((ref) async {
   final session = ref.watch(authSessionProvider).valueOrNull;
@@ -196,655 +123,231 @@ final appRoleProvider = FutureProvider<AppRole>((ref) async {
 });
 ```
 
-## 1.3 Patrones de Diseño Implementados
+### 1.3 Patrones de Diseño Implementados
 
 | Patrón | Backend | Frontend |
-|--------|---------|----------|
-| **Arquitectura por Capas** | api → aplicacion → domain → infraestructura | core → shared → features |
-| **Repository Pattern** | Interfaces en domain, impl en infraestructura | SupabaseCrudRepository encapsula acceso a datos |
-| **Inyección de Dependencias** | FastAPI dependencias (`dependencias.py`) | Riverpod providers (`dioProvider`, `supabaseCrudRepositoryProvider`) |
-| **DTO Pattern** | `dtos/` separan API del modelo interno | Modelos en `models/` por feature |
-| **Strategy Pattern** | Servicios de dominio intercambiables | -- |
-| **Template Method** | Flujo base en use cases con pasos definidos | Widget build pattern con `ConsumerStatefulWidget` |
-| **Observer / Reactive** | -- | Riverpod `ref.watch()` + StreamProvider |
-| **Factory Method** | `get_settings()`, `get_pool()`, `buildApiClient()` | `buildApiClient()`, providers factories |
-| **Singleton** | `get_pool()`, `get_settings()` (LRU cache) | Providers singleton (top-level) |
-| **Adapter Pattern** | Repositorios implementan interfaces | Dio Interceptors adaptan HTTP |
-| **Exception Hierarchy** | `ErrorDominio → ErrorValidacion/ReglaNegocio/RecursoNoEncontrado` | -- |
-| **Module Registry** | `route_registry.py` registra endpoints por rol | `role_module_registry.dart` registra páginas por rol |
-| **Context Manager** | `db_cursor()` maneja pool de conexiones | -- |
+| :--- | :--- | :--- |
+| **Arquitectura por capas** | `api` → `aplicacion` → `domain` → `infraestructura` | `core` → `shared` → `features` |
+| **Repository** | Puertos en `domain`, adaptadores en `infraestructura` | `SupabaseCrudRepository` |
+| **Inyección de dependencias** | `dependencias.py` / `deps.py` | Providers Riverpod (`dioProvider`, etc.) |
+| **DTO** | `dtos/` (aislamiento de entrada/salida) | Modelos por *feature* |
+| **Strategy & Template** | Servicios de dominio intercambiables y flujos base | Ciclo de widgets reutilizables |
+| **Observador / Reactivo** | — | Riverpod + `StreamProvider` |
+| **Factory & Singleton** | `get_settings()`, `get_pool()` | `buildApiClient()`, providers |
+| **Adapter & Context Manager** | Repositorios y `db_cursor()` | Interceptores Dio |
+| **Exception Hierarchy & Registry** | `ErrorDominio` y `route_registry.py` | `role_module_registry.dart` |
 
 ---
 
-## 2. BACKEND - ARQUITECTURA POR CAPAS
+## 2. Backend — Arquitectura por Capas
 
 ### 2.1 Principios de Diseño
 
-El backend implementa una **Arquitectura por Capas** (Layered Architecture) con los siguientes principios:
-
-| Principio | Descripción |
-|-----------|-------------|
-| **Independencia del Framework** | FastAPI es un detalle de implementación intercambiable |
-| **Independencia de la UI** | La API puede ser consumida por cualquier cliente |
-| **Independencia de la BD** | Los repositorios pueden cambiar de implementación |
-| **Independencia de agentes externos** | Supabase/PSequel son detalles de infraestructura |
-| **Pruebas aisladas** | El dominio puede probarse sin infraestructura |
+- **Independencia del framework:** FastAPI actúa como capa de transporte.
+- **Independencia de UI y persistencia:** contratos desacoplados de vistas y motores SQL.
+- **Testabilidad:** reglas OMS y heurísticas verificables sin levantar infraestructura externa.
 
 ### 2.2 Estructura de Capas
 
+<details>
+<summary><b>Árbol de carpetas de <code>backend/app/</code></b></summary>
+
+```text
+backend/app/
+├── main.py                         # Lifespan, CORS, middlewares y exception handlers
+├── core/                           # config.py, security.py (JWT y UserContext)
+├── api/
+│   ├── deps.py                     # get_current_user, require_roles
+│   └── v1/
+│       ├── router.py / route_registry.py / dependencias.py
+│       ├── dtos/
+│       └── endpoints/
+│           ├── contexto_autenticacion.py
+│           └── roles/              # admin, medico, nutricionista, nutricionista_admin, tutor, perfil, compatibilidad
+├── aplicacion/
+│   ├── clinica/                    # pacientes, control clínico, catálogos, perfil, usuarios, adherencia
+│   └── nutricion/                  # ingredientes, variables, planes, reglas, seguimiento
+├── domain/
+│   ├── modelos/                    # paciente, usuario, clinico, reglas, seguimiento, plan_nutricional
+│   ├── servicios/                  # servicio_oms, planificador, heuristico, restricciones, resolutor_conflictos
+│   ├── repositorios/interfaces.py  # Puertos
+│   ├── dtos/ & excepciones.py
+└── infraestructura/
+    ├── database/db.py              # ConnectionPool (psycopg_pool)
+    ├── supabase/client.py
+    ├── repositorios/               # Implementaciones PostgreSQL
+    └── servicios/servicio_oms.py
 ```
-backend/
-├── app/
-│   ├── main.py                    # Punto de entrada FastAPI + middlewares + exception handlers
-│   ├── core/                      # Configuración transversal
-│   │   ├── config.py              # Settings (Pydantic BaseSettings)
-│   │   └── security.py            # JWT decode, roles, UserContext
-│   ├── api/                       # CAPA DE PRESENTACIÓN (Controllers)
-│   │   ├── deps.py                # Dependencias FastAPI (get_current_user, require_roles)
-│   │   └── v1/
-│   │       ├── router.py          # Router raíz "/api/v1"
-│   │       ├── route_registry.py  # Registro de módulos por rol
-│   │       ├── dependencias.py    # Wiring DI (use cases -> repos)
-│   │       ├── dtos/              # Request/Response schemas
-│   │       └── endpoints/         # Endpoints agrupados por rol
-│   │           ├── contexto_autenticacion.py
-│   │           └── roles/
-│   │               ├── puntos_entrada_admin.py
-│   │               ├── puntos_entrada_medico.py
-│   │               ├── puntos_entrada_nutricionista.py
-│   │               ├── puntos_entrada_nutricionista_admin.py
-│   │               ├── puntos_entrada_tutor.py
-│   │               ├── puntos_entrada_perfil.py
-│   │               └── puntos_entrada_compatibilidad.py
-│   ├── aplicacion/                # CAPA DE APLICACIÓN (Use Cases)
-│   │   ├── clinica/
-│   │   │   ├── gestionar_pacientes.py
-│   │   │   ├── gestionar_control_clinico.py
-│   │   │   ├── gestionar_catalogos.py
-│   │   │   ├── gestionar_perfil_usuario.py
-│   │   │   ├── gestionar_usuarios.py
-│   │   │   └── supervisar_adherencia.py
-│   │   └── nutricion/
-│   │       ├── gestionar_ingredientes.py
-│   │       ├── gestionar_variables.py
-│   │       ├── generar_plan_automatico.py
-│   │       ├── evaluar_reglas_paciente.py
-│   │       └── gestionar_seguimiento.py
-│   ├── domain/                    # CAPA DE DOMINIO (Núcleo del negocio)
-│   │   ├── modelos/               # Entidades del dominio
-│   │   │   ├── paciente.py        # PerfilPaciente, Alergia
-│   │   │   ├── usuario.py         # PerfilUsuario
-│   │   │   ├── clinico.py         # ClinicalDiagnosis
-│   │   │   ├── reglas.py          # Regla
-│   │   │   ├── seguimiento.py     # RegistroConsumo
-│   │   │   └── plan_nutricional.py # PlanSemanal, DiaPlan, ItemPlan
-│   │   ├── servicios/             # Lógica de negocio pura
-│   │   │   ├── servicio_oms.py              # Evaluación OMS (z-scores)
-│   │   │   ├── servicio_planificador.py     # Generación de planes
-│   │   │   ├── servicio_heuristico.py       # Motor de reglas
-│   │   │   ├── restricciones_alimentarias.py # Definiciones de restricciones
-│   │   │   └── resolutor_conflictos.py      # Resolución de conflictos entre reglas
-│   │   ├── repositorios/
-│   │   │   └── interfaces.py      # Puertos (IPRepositorioPaciente, IRepositorioRegla, etc.)
-│   │   ├── dtos/                  # Data Transfer Objects del dominio
-│   │   └── excepciones.py         # ErrorValidacion, ErrorReglaNegocio, ErrorRecursoNoEncontrado
-│   └── infraestructura/           # CAPA DE INFRAESTRUCTURA (Adaptadores)
-│       ├── database/
-│       │   └── db.py              # ConnectionPool (psycopg_pool)
-│       ├── supabase/
-│       │   └── client.py          # Clientes Supabase (admin y público)
-│       ├── repositorios/          # Implementaciones concretas de los puertos
-│       │   ├── base.py            # Repositorio base
-│       │   ├── repositorio_paciente.py
-│       │   ├── repositorio_perfil.py
-│       │   ├── repositorio_regla.py
-│       │   ├── repositorio_receta.py
-│       │   ├── repositorio_ingrediente.py
-│       │   ├── repositorio_clinico.py
-│       │   ├── repositorio_nutricion.py
-│       │   ├── repositorio_composicion.py
-│       │   └── repositorio_seguimiento.py
-│       └── servicios/
-│           └── servicio_oms.py    # Implementación concreta con acceso a BD
-```
+
+</details>
 
 ### 2.3 Flujo de una Solicitud
 
-```
-Cliente (Flutter) → HTTP POST /api/v1/pacientes
-         │
-         ▼
-    [CORS Middleware]
-         │
-         ▼
-    [Exception Handlers]
-         │
-         ▼
-    [Dependencia: get_current_user()] → decode_supabase_token() → build_user_context()
-         │                                │                           │
-         │                           JWT decode              Resuelve rol desde
-         │                           o Auth API              BD si no viene en JWT
-         │                                │                           │
-         ▼                                ▼                           ▼
-    [Dependencia: require_roles()] → assert_allowed_role(user, {"medico"})
-         │
-         ▼
-    [Endpoint] → Use Case → Domain Service → Repository Interface
-         │          │            │                   │
-         │          │            │           Implementación Postgres
-         │          │            │                   │
-         │          │      Lógica de negocio    SQL → Supabase Pooler
-         │          │     (servicio_oms,        │
-         │          │      servicio_planificador)│
-         │          │                           │
-         │          ▼                           ▼
-         │    Excepciones de dominio       Resultados
-         │    (ErrorValidacion, etc.)      (dicts, modelos)
-         │          │
-         ▼          ▼
-    [Exception Handlers] → ORJSONResponse (400, 404, 500)
-         │
-         ▼
-    Respuesta JSON → Cliente
+```text
+Cliente Flutter (Bearer JWT)
+  └─▶ CORS & Exception Handlers
+        └─▶ get_current_user() ──▶ decode_supabase_token() ──▶ build_user_context()
+              └─▶ require_roles() (rol desde BD)
+                    └─▶ Endpoint ──▶ Use Case ──▶ Domain Service ──▶ Repository (psycopg_pool)
+                          └─▶ ORJSONResponse (200 / 400 / 404 / 500 / 503)
 ```
 
-### 2.4 Módulos del Backend por Rol
+### 2.4 Endpoints por Rol
 
-| Endpoint | Rol | Funcionalidades Principales |
-|----------|-----|---------------------------|
-| `/api/v1/me`, `/auth-context` | Público | Contexto de autenticación |
-| `/api/v1/usuarios`, `/roles`, `/*` | Admin | CRUD de usuarios, gestión de tutores |
-| `/api/v1/pacientes`, `/pre-diagnostico-nutricional`, `/reglas-medicas`, `/catalogos` | Médico | Gestión de pacientes, diagnósticos, controles, reglas clínicas |
-| `/api/v1/ingredientes`, `/recetas`, `/plan-automatico`, `/plan-manual` | Nutricionista | CRUD de ingredientes, recetas, generación de planes |
-| `/api/v1/nutricionista/ingredientes`, `/variables`, `/etiquetas`, `/momentos-comida`, `/tipos-plato`, `/reglas-menu-combinaciones` | Nutricionista (Admin) | Administración avanzada del catálogo nutricional |
-| `/api/v1/tutor/mis-pacientes`, `/plan-diario`, `/generar-plan-automatico`, `/lista-compras` | Tutor | Panel del tutor, plan diario, preferencias, consumo |
-| `/api/v1/perfil/mi-perfil` | Público | Perfil de usuario |
-| `/api/v1/planes`, `/recetas-permitidas`, `/crud/*`, `/composicion` | Público | Compatibilidad y reglas |
+| Prefijo / Ruta | Rol | Alcance |
+| :--- | :--- | :--- |
+| `/api/v1/me`, `/auth-context` | Autenticado | Contexto de sesión |
+| `/api/v1/usuarios`, `/roles`, `/tutores` | Admin | Gestión de cuentas y tutores |
+| `/api/v1/pacientes`, `/pre-diagnostico-nutricional`, `/reglas-medicas`, `/catalogos` | Médico | Expediente, controles OMS y reglas clínicas |
+| `/api/v1/ingredientes`, `/recetas`, `/plan-automatico`, `/plan-manual` | Nutricionista | Catálogo nutricional y planes |
+| `/api/v1/nutricionista/*` | Nutricionista Admin | Variables, etiquetas, momentos, tipos de plato y combinaciones |
+| `/api/v1/tutor/*` | Tutor | Pacientes asignados, plan diario, preferencias, consumo y compras |
+| `/api/v1/perfil/mi-perfil` | Autenticado | Perfil propio (DTO estricto) |
+| `/api/v1/planes`, `/recetas-permitidas`, `/crud/*`, `/composicion` | Compatibilidad | Rutas de soporte y catálogos con *whitelist* |
 
 ### 2.5 Servicios de Dominio Clave
 
 | Servicio | Responsabilidad |
-|----------|----------------|
-| **ServicioOMS** | Motor de clasificación antropométrica OMS: cálculo de z-scores, selección de indicador (peso/edad, talla/edad, IMC/edad), evaluación del estado nutricional del paciente |
-| **ServicioPlanificador** | Generación automática de planes semanales: selección aleatoria ponderada de recetas, priorización de recetas potenciadas (80% probabilidad), distribución por momentos de comida |
-| **ServicioHeuristico** | Evaluación de reglas heurísticas: cruza condiciones activas del paciente con reglas del sistema para determinar ingredientes prohibidos, permitidos o recomendados |
-| **RestriccionesAlimentarias** | Definiciones de restricciones dietéticas (lactosa, gluten, etc.) con sus etiquetas bloqueantes asociadas |
-| **ResolutorConflictos** | Resuelve conflictos cuando múltiples reglas aplican al mismo ingrediente con diferentes acciones |
+| :--- | :--- |
+| **ServicioOMS** | Cálculo de *z-scores*, selección de indicador antropométrico y clasificación nutricional |
+| **ServicioPlanificador** | Generación de planes semanales con ponderación y priorización de recetas potenciadas |
+| **ServicioHeuristico** | Cruce de condiciones activas con reglas para bloquear, permitir, recomendar o alertar |
+| **RestriccionesAlimentarias** | Mapeo de restricciones dietéticas a etiquetas bloqueantes |
+| **ResolutorConflictos** | Desambiguación cuando múltiples reglas afectan un mismo ingrediente |
 
-### 2.6 Seguridad y Autenticación
+### 2.6 Seguridad, Autenticación y Excepciones
 
-```
-Token JWT (Bearer)
-    │
-    ▼
-decode_supabase_token(token)
-    │
-    ├── ¿Hay SUPABASE_JWT_SECRET configurado?
-    │   ├── Sí → jwt.decode(token, secret, HS256)
-    │   └── No → _verify_token_with_supabase_auth(token)
-    │               ├── GET {supabase_url}/auth/v1/user
-    │               └── Fallback → jwt.get_unverified_claims(token)
-    │
-    ▼
-build_user_context(claims)
-    │
-    ├── _is_user_active(user_id, email) → consulta BD tabla usuario
-    ├── _normalize_role() → Normaliza string de rol
-    ├── _get_role_from_user_table() → Fallback a BD si no viene en claims
-    └── Default → "tutor"
-    │
-    ▼
-UserContext(user_id, role, email)
-    │
-    ▼
-assert_allowed_role(user, allowed_roles)
-```
+- **Verificación JWT:** decodificación HS256 con secreto o validación contra Supabase Auth API; sin aceptar *claims* no firmados ante fallos.
+- **Contexto de usuario:** validación de cuenta activa y rol autoritativo en BD antes de `assert_allowed_role()`.
 
-### 2.7 Manejo de Excepciones
-
-| Excepción | HTTP Status | Uso |
-|-----------|-------------|-----|
-| `ErrorValidacion` | 400 | Validaciones de dominio (fechas, datos inválidos) |
-| `ErrorReglaNegocio` | 400 | Infracciones de reglas clínicas o nutricionales |
-| `ErrorRecursoNoEncontrado` | 404 | Entidad no encontrada |
-| `Exception` (genérica) | 500 | Errores inesperados del sistema |
+| Excepción | HTTP | Uso |
+| :--- | :--- | :--- |
+| `ErrorValidacion` | `400` | Datos o fechas fuera de rango |
+| `ErrorReglaNegocio` | `400` | Infracción clínica o nutricional |
+| `ErrorRecursoNoEncontrado` | `404` | Recurso inexistente |
+| `Exception` | `500` | Error no controlado (registrado en logs) |
 
 ---
 
-## 3. FRONTEND - ARQUITECTURA FLUTTER
+## 3. Frontend — Arquitectura Flutter
 
 ### 3.1 Principios de Diseño
 
-| Principio | Descripción |
-|-----------|-------------|
-| **Arquitectura modular por rol** | Cada rol del sistema tiene su propio conjunto de módulos/páginas |
-| **State Management con Riverpod** | Proveedores globales y locales para estado reactivo |
-| **Registro de módulos** | Sistema de plugins mediante `RoleModule` y `RoleModuleRegistry` |
-| **Separación feature-first** | Cada feature agrupa presentación, datos y lógica |
-| **Cliente API centralizado** | Dio como HTTP client con configuración centralizada |
+- **Modularidad por rol:** cada perfil carga solo sus módulos registrados.
+- **Estado reactivo:** Riverpod para sesión, perfil, rol y datos por *feature*.
+- **Transporte centralizado:** Dio para REST y `supabase_flutter` para Auth/Realtime.
 
 ### 3.2 Estructura de Capas
 
-```
+<details>
+<summary><b>Árbol de carpetas de <code>frontend/flutter_app/lib/</code></b></summary>
+
+```text
 lib/
-├── main.dart                          # Punto de entrada (web)
-├── main_tutor_mobile.dart             # Punto de entrada (tutor mobile)
-├── app.dart                           # Widget raíz ReumaNutriApp
-├── bootstrap.dart                     # Inicialización (Supabase, i18n)
-│
-├── core/                              # CAPA BASE TRANSVERSAL
-│   ├── config/
-│   │   └── app_config.dart            # Configuración (URLs, keys)
-│   ├── theme/
-│   │   ├── app_theme.dart             # Tema Material 3 (azul/verde corporativo)
-│   │   ├── app_sizes.dart             # Constantes de tamaño
-│   │   ├── app_responsive.dart        # Helpers responsive
-│   │   └── app_breakpoints.dart       # Breakpoints (mobile/tablet/desktop)
-│   ├── state/
-│   │   ├── app_providers.dart         # Providers globales (auth, perfil, rol)
-│   │   └── notification_provider.dart # Estado de notificaciones
-│   ├── services/
-│   │   ├── realtime_service.dart      # Suscripciones Supabase Realtime
-│   │   └── recipe_image_service.dart  # Compresión/subida de imágenes
-│   ├── session/
-│   │   ├── session_lock.dart          # Bloqueo de sesión web
-│   │   ├── session_lock_web.dart
-│   │   └── session_lock_stub.dart
-│   └── network/
-│       └── api_client.dart            # Cliente Dio (HTTP)
-│
-├── shared/                            # COMPARTIDO ENTRE FEATURES
-│   ├── models/
-│   │   └── app_role.dart              # Enum AppRole {admin, medico, nutricionista, tutor}
-│   └── widgets/
-│       ├── role_shell.dart            # Shell principal (sidebar + topbar + IndexedStack)
-│       ├── nutri_avatar.dart
-│       ├── patient_summary_panel.dart
-│       ├── layout_components.dart
-│       ├── module_ux.dart
-│       └── escalas/
-│
-├── features/                          # FEATURES POR ROL
-│   ├── auth/                          # Autenticación
-│   │   ├── login_page.dart
-│   │   └── set_password_page.dart
-│   │
-│   ├── roles/                         # Registro de módulos
-│   │   ├── role_module.dart           # Modelo RoleModule (key, title, icon, builder)
-│   │   └── role_module_registry.dart  # Mapeo AppRole → List<RoleModule>
-│   │
-│   ├── admin/                         # MÓDULOS DE ADMINISTRADOR
-│   │   ├── data/
-│   │   │   └── admin_accounts_supabase_repository.dart
-│   │   └── modules/
-│   │       ├── catalogos/admin_catalogs_page.dart
-│   │       └── usuarios/
-│   │           ├── admin_users_page.dart    # Gestión de personal médico
-│   │           └── admin_tutors_page.dart   # Gestión de cuentas tutor
-│   │
-│   ├── medico/                        # MÓDULOS DE MÉDICO
-│   │   ├── data/
-│   │   │   ├── repositorio_medico.dart
-│   │   │   └── supervision_provider.dart
-│   │   ├── presentation/
-│   │   │   ├── supervision_pacientes_page.dart  # Lista pacientes + filtros
-│   │   │   ├── registro_paciente_page.dart      # Registro de paciente
-│   │   │   ├── registro_mensual_page.dart       # Control mensual
-│   │   │   └── patient_detail_modal.dart        # Detalle del paciente
-│   │   └── modules/
-│   │       ├── catalogo_condiciones/   # Catálogo de condiciones médicas
-│   │       ├── reglas_medicas/         # Reglas médicas
-│   │       ├── registro_clinico/       # Registro clínico
-│   │       ├── consulta_evolucion/     # Consulta de evolución
-│   │       ├── alergias_condiciones/   # Alergias y condiciones
-│   │       └── diagnostico_oms/        # Diagnóstico OMS
-│   │
-│   ├── nutricionista/                 # MÓDULOS DE NUTRICIONISTA
-│   │   └── modules/
-│   │       ├── ingredientes/          # CRUD de ingredientes
-│   │       │   ├── ingredientes_page.dart
-│   │       │   ├── ingrediente_form_page.dart
-│   │       │   ├── ingrediente_detalle_page.dart
-│   │       │   └── models/ingrediente_model.dart
-│   │       ├── recetas/               # CRUD de recetas
-│   │       │   ├── recetas_page.dart
-│   │       │   ├── receta_form_page.dart
-│   │       │   ├── receta_detalle_page.dart
-│   │       │   └── widgets/
-│   │       ├── etiquetas/             # Etiquetas nutricionales
-│   │       │   ├── etiquetas_page.dart
-│   │       │   ├── etiquetas_gestion_page.dart
-│   │       │   ├── etiqueta_form_page.dart
-│   │       │   └── widgets/etiqueta_card.dart
-│   │       ├── condiciones/           # Condiciones nutricionales
-│   │       ├── reglas_nutricionales/  # Reglas nutricionales
-│   │       ├── plan_nutricional/      # Plan manual
-│   │       └── configuracion_menu/    # Menú y horarios
-│   │
-│   ├── tutor/                         # MÓDULOS DE TUTOR
-│   │   ├── data/
-│   │   │   ├── tutor_repository.dart
-│   │   │   ├── repositorio_tutor.dart
-│   │   │   └── seguimiento_provider.dart
-│   │   ├── presentation/
-│   │   │   ├── tutor_home_page.dart           # Dashboard del tutor
-│   │   │   ├── mis_pacientes_page.dart        # Mis pacientes
-│   │   │   ├── tutor_perfil_page.dart         # Perfil tutor
-│   │   │   ├── tutor_calendario_page.dart     # Calendario de comidas
-│   │   │   ├── tutor_recetas_page.dart        # Explorador de recetas
-│   │   │   ├── tutor_receta_detalle_page.dart # Detalle de receta
-│   │   │   ├── tutor_gustos_page.dart         # Preferencias
-│   │   │   ├── tutor_compras_page.dart        # Lista de compras
-│   │   │   ├── plan_diario_page.dart          # Plan del día
-│   │   │   ├── registro_tutor_page.dart       # Registro tutor
-│   │   │   ├── onboarding_gustos_page.dart    # Onboarding preferencias
-│   │   │   └── widgets/
-│   │   │       └── generar_plan_automatico_modal.dart
-│   │   └── modules/
-│   │       ├── reemplazos/reemplazo_page.dart     # Reemplazo de recetas
-│   │       ├── consumo/consumo_page.dart           # Registro de consumo
-│   │       ├── plan/plan_page.dart                 # Plan nutricional
-│   │       └── calificacion/calificacion_page.dart # Calificación de recetas
-│   │
-│   ├── shared/                        # Páginas compartidas entre roles
-│   │   └── widgets/
-│   │       ├── gestion_pacientes_page.dart
-│   │       ├── registrar_paciente_page.dart
-│   │       └── expediente_paciente_page.dart
-│   │
-│   └── perfil/                        # Perfil de usuario (común)
-│       └── perfil_page.dart
+├── main.dart / main_tutor_mobile.dart / app.dart / bootstrap.dart
+├── core/         # config, theme, state (Riverpod), services (realtime, imágenes), session, network (Dio)
+├── shared/       # app_role.dart, role_shell.dart, widgets compartidos y escalas
+└── features/
+    ├── auth/          # login_page.dart, set_password_page.dart
+    ├── roles/         # role_module.dart, role_module_registry.dart
+    ├── admin/         # catálogos, personal médico, cuentas de tutores
+    ├── medico/        # supervisión, controles, condiciones, reglas, OMS
+    ├── nutricionista/ # ingredientes, recetas, etiquetas, planes, menú y horarios
+    ├── tutor/         # dashboard, calendario, plan diario, consumo, reemplazos, compras, calificación
+    ├── shared/        # gestión y expediente compartido
+    └── perfil/        # perfil_page.dart
 ```
 
-### 3.3 Sistema de Navegación (Module Registry)
+</details>
 
-El frontend **no usa un router tradicional** (como go_router). En su lugar implementa un **patrón de registro de módulos**:
+### 3.3 Navegación (`RoleModuleRegistry`) y Comunicación
 
-```
-AppRole (enum)
-    │
-    ▼
-modulesForRole(role)
-    │
-    ├── AppRole.admin → [Equipo Médico, Cuentas Tutores, Mi Perfil]
-    ├── AppRole.medico → [Gestión Pacientes, Catálogo Condiciones, Reglas Clínicas, Mi Perfil]
-    ├── AppRole.nutricionista → [Ingredientes, Etiquetas, Recetas, Plan Manual, Menú y Horarios, Condiciones, Reglas Nutricionales, Mi Perfil]
-    └── AppRole.tutor → [Mi Paciente, Mi Perfil]
-    │
-    ▼
-RoleShell (widget principal)
-    │
-    ├── NavigationBar/Sidebar según plataforma
-    └── IndexedStack → módulo seleccionado por índice
-```
-
-Cada `RoleModule` contiene:
-- `key`: Identificador único
-- `title`: Título visible en la navegación
-- `icon`: Icono Material Design
-- `builder()`: Función que construye el widget de la página
-
-### 3.4 State Management (Riverpod)
-
-```
-Providers globales (app_providers.dart):
-├── authSessionProvider          → Sesión de Supabase Auth
-├── userProfileProvider         → Perfil del usuario autenticado
-├── currentRoleProvider         → Rol actual (derivado del perfil)
-└── notificationProvider        → Estado de notificaciones
-
-Providers por feature (ej. tutor):
-├── misPacientesProvider        → Lista de pacientes del tutor
-├── planDiarioProvider          → Plan del día
-└── seguimientoProvider         → Estado de seguimiento
-```
-
-### 3.5 Comunicación con el Backend
-
-```
-Flutter App
-    │
-    ├── Dio (api_client.dart) ───→ FastAPI (HTTP JSON) ───→ DB
-    │   BaseURL: http://localhost:8000/api/v1/
-    │   Timeouts: 2min connect, 5min receive
-    │   Headers: Content-Type: application/json
-    │
-    ├── supabase_flutter ────→ Supabase Auth ───→ Auth API
-    │   │                    Login, registro, JWT
-    │   └───→ Supabase Realtime ───→ Suscripciones en vivo
-    │
-    └── http ─────────────────→ Edge Functions (Deno) ───→ DB
-        plan-inteligente, reemplazo-equivalente, recomendacion-puntual
-```
+- En lugar de rutas estáticas tradicionales, `modulesForRole(role)` construye la lista de `RoleModule` (`key`, `title`, `icon`, `builder`) que `RoleShell` monta sobre `IndexedStack`.
+- **Dio** consume `/api/v1/` con *timeouts* configurados; **Supabase Flutter** gestiona sesión y suscripciones *Realtime*; las **Edge Functions** cubren consultas puntuales habilitadas.
 
 ---
 
-## 4. BASE DE DATOS
+## 4. Base de Datos
 
 ### 4.1 Esquemas y Propósito
 
-| Esquema | Tablas | Propósito |
-|---------|--------|-----------|
-| `usuarios` | 8 | Usuarios, pacientes, tutores, roles, ubicación geográfica |
-| `clinico` | 9 + vistas | Diagnósticos, alergias, controles, restricciones, recomendaciones |
-| `nutricion` | 25 | Ingredientes, composición nutricional, recetas, grupos alimentarios, etiquetas, momentos de comida |
-| `interaccion` | 12 | Planes nutricionales, items, evaluaciones, preferencias, seguimiento |
-| `heuristico` | 6 | Motor de reglas: condiciones, acciones, objetivos, reglas |
-| `referencia` | 6 | Estándares OMS: z-scores, percentiles, clasificaciones |
-| `seguridad` | 2 | Auditoría de operaciones, registro de errores |
-| `public` | 5 | Vistas públicas y tablas compartidas |
+| Esquema | Tablas / Vistas | Propósito |
+| :--- | :--- | :--- |
+| `usuarios` | 8 | Usuarios, tutores, pacientes, roles y ubicación |
+| `clinico` | 9 + vistas | Diagnósticos, alergias, controles y recomendaciones |
+| `nutricion` | 25 | Ingredientes, composición, recetas, etiquetas y momentos |
+| `interaccion` | 12 | Planes, ítems, preferencias, evaluaciones y seguimiento |
+| `heuristico` | 6 | Condiciones, reglas, acciones y objetivos |
+| `referencia` | 6 | Tablas OMS (LMS, *z-scores*, percentiles, clasificaciones) |
+| `seguridad` | 2 | Auditoría y registro de errores |
+| `public` | 5 | Vistas y recursos compartidos |
 
-### 4.2 Motor de Reglas (Heurístico)
+### 4.2 Motor Heurístico y Referencias OMS
 
-El esquema `heuristico` implementa un motor de reglas flexible:
-
-```
-condicion (ej: "Artritis Reumatoide")
-    │
-    ▼ (N:M)
-condicion_regla
-    │
-    ▼
-regla
-    ├── Acción: [bloquear, permitir, recomendar, sugerir, alertar]
-    ├── Objetivo: [ingrediente, grupo_alimentario, subgrupo, etiqueta, receta]
-    ├── Es estricta: [true/false]
-    └── Mensaje de error
-```
-
-**Check constraint:** Una regla debe apuntar exactamente a UN objetivo.
-
-### 4.3 Referencias OMS
-
-El esquema `referencia` contiene datos de la OMS para evaluación nutricional:
-
-- **oms_indicador**: Catálogo de indicadores (WFH, HFA, WFA, BMI)
-- **oms_referencia_zscore**: Tablas de z-scores con parámetros LMS (Lambda, Mediana, Sigma)
-- **oms_referencia_percentil**: Tablas de percentiles (p01 a p999)
-- **oms_clasificacion_zscore**: Rangos de z-score por edad para diagnóstico nutricional
-- **oms_fuente_archivo**: Registro de archivos fuente importados
+- **Motor heurístico:** `condicion` ↔ `condicion_regla` → `regla` (acciones: bloquear, permitir, recomendar, sugerir, alertar; restricción de objetivo único por regla).
+- **Referencias OMS:** `oms_indicador`, `oms_referencia_zscore` (LMS), `oms_referencia_percentil`, `oms_clasificacion_zscore` y `oms_fuente_archivo`.
 
 ---
 
-## 5. SUPABASE EDGE FUNCTIONS
+## 5. Supabase Edge Functions
 
-Tres funciones serverless en Deno/TypeScript para lógica desatendida:
-
-| Función | Propósito | Input | Output |
-|---------|-----------|-------|--------|
-| **plan-inteligente** | Generar plan semanal automático | `{patient_id, days, meals_per_day, start_date}` | Plan nutricional creado |
-| **reemplazo-equivalente** | Buscar sustitutos equivalentes | `{ingrediente_id}` | Lista de sustitutos con ratio de conversión |
-| **recomendacion-puntual** | Recomendar recetas al instante | `{patient_id, momento_codigo}` | Lista de recetas recomendadas (máx 10) |
+| Función | Estado | Contrato / Uso |
+| :--- | :--- | :--- |
+| `reemplazo-equivalente` | Activa (JWT verificado) | Sustitutos de ingrediente desde `nutricion.sustituto_ingrediente` |
+| `plan-inteligente` | `410 Gone` | Bloqueada por seguridad clínica; usar `/api/v1/plan-automatico` o `/api/v1/tutor/generar-plan-automatico` |
+| `recomendacion-puntual` | `410 Gone` | Bloqueada por seguridad clínica; usar `/api/v1/recetas-permitidas` o `/api/v1/tutor/recetas-seguras/{id_paciente}` |
 
 ---
 
-## 6. FLUJO DE DATOS COMPLETO (Ejemplo: Generar Plan Automático)
+## 6. Flujo de Datos Completo
 
-```
-Tutor (Flutter)
-    │
-    ├── 1. Abre plan_diario_page.dart
-    │
-    ├── 2. Presiona "Generar plan automático"
-    │   → generar_plan_automatico_modal.dart
-    │
-    ├── 3. POST /api/v1/generar-plan-automatico
-    │   Body: { id_paciente, fecha_inicio, dias }
-    │   Header: Authorization: Bearer <JWT>
-    │
-    ▼
-Backend (FastAPI)
-    │
-    ├── 4. get_current_user() → decode token → build_user_context()
-    │
-    ├── 5. Use Case: generar_plan_automatico.py
-    │   │
-    │   ├── 6. Obtener condiciones activas del paciente
-    │   │   → repositorio_paciente.obtener_por_id()
-    │   │
-    │   ├── 7. Evaluar reglas heurísticas
-    │   │   → servicio_heuristico.evaluar()
-    │   │
-    │   ├── 8. Obtener recetas seguras filtradas
-    │   │   → repositorio_receta.obtener_recetas_seguras_para_paciente()
-    │   │
-    │   └── 9. Generar plan semanal
-    │       → servicio_planificador.generar_plan_automatico()
-    │
-    ├── 10. Guardar plan en BD
-    │   → repositorio_plan.guardar_plan_manual()
-    │
-    └── 11. ORJSONResponse { plan, items }
-    │
-    ▼
-Tutor (Flutter)
-    │
-    └── 12. planDiarioProvider actualiza UI
-        → Plan del día visible con recetas asignadas
-```
+<p align="center">
+  <img src="./docs/assets/secuencia-recomendacion.png" alt="Diagrama de secuencia de recomendación segura" width="100%" />
+</p>
+
+1. El tutor abre `plan_diario_page.dart` y solicita generar el plan desde `generar_plan_automatico_modal.dart`.
+2. Flutter envía `POST /api/v1/generar-plan-automatico` con `Authorization: Bearer <JWT>`.
+3. FastAPI valida identidad y rol, carga condiciones activas del paciente, evalúa reglas heurísticas, filtra recetas seguras y arma el plan semanal.
+4. Se persiste el plan y se responde vía `ORJSONResponse` para actualizar `planDiarioProvider`.
 
 ---
 
-## 7. MAPEO FRONTEND ↔ BACKEND
+## 7. Mapeo Frontend ↔ Backend
 
 | Módulo Frontend | Endpoint Backend | Esquema BD |
-|----------------|-----------------|------------|
-| Admin → Equipo Médico | `/api/v1/usuarios` | `usuarios.usuario`, `usuarios.rol` |
-| Admin → Cuentas Tutores | `/api/v1/tutores` | `usuarios.tutor_paciente`, `usuarios.usuario` |
-| Médico → Gestión Pacientes | `/api/v1/pacientes`, `/api/v1/pre-diagnostico-nutricional` | `usuarios.paciente`, `clinico.*` |
-| Médico → Catálogo Condiciones | `/api/v1/catalogos/condiciones` | `referencia.condicion`, `heuristico.condicion` |
-| Médico → Reglas Clínicas | `/api/v1/reglas-medicas` | `heuristico.regla`, `heuristico.condicion_regla` |
-| Médico → Diagnóstico OMS | `/api/v1/pre-diagnostico-nutricional` | `referencia.oms_*` |
-| Nutricionista → Ingredientes | `/api/v1/ingredientes` | `nutricion.ingrediente`, `nutricion.ingrediente_composicion` |
-| Nutricionista → Recetas | `/api/v1/recetas` | `nutricion.receta`, `nutricion.receta_ingrediente`, `nutricion.receta_paso` |
-| Nutricionista → Etiquetas | `/api/v1/nutricionista/etiquetas` | `nutricion.etiqueta_nutricional` |
-| Nutricionista → Plan Manual | `/api/v1/plan-manual` | `interaccion.plan_nutricional`, `interaccion.plan_item` |
-| Nutricionista → Menú/Horarios | `/api/v1/composicion` | `nutricion.momento_comida`, `nutricion.tipo_plato`, `nutricion.regla_menu_combinacion` |
-| Nutricionista → Condiciones | `/api/v1/catalogos/condiciones-nutricionales` | `heuristico.condicion` |
-| Nutricionista → Reglas Nutricionales | `/api/v1/reglas-nutricionales` | `heuristico.regla` |
-| Tutor → Mi Paciente | `/api/v1/tutor/mis-pacientes` | `usuarios.tutor_paciente`, `usuarios.paciente` |
-| Tutor → Plan Diario | `/api/v1/tutor/plan-diario` | `interaccion.plan_item`, `interaccion.seguimiento_plan_item` |
-| Tutor → Recetas | `/api/v1/recetas-permitidas` | `nutricion.receta` (filtrada por reglas) |
-| Tutor → Preferencias | `/api/v1/tutor/preferencias` | `interaccion.preferencia_paciente` |
-| Tutor → Lista Compras | `/api/v1/tutor/lista-compras` | `interaccion.plan_item` + `nutricion.receta_ingrediente` |
-| Tutor → Calendario | `/api/v1/tutor/plan-diario` | `interaccion.plan_nutricional`, `interaccion.plan_item` |
-| Tutor → Consumo | `/api/v1/tutor/consumo` | `interaccion.seguimiento_plan_item` |
-| Tutor → Calificación | `/api/v1/tutor/evaluar-receta` | `interaccion.evaluacion_receta` |
+| :--- | :--- | :--- |
+| Admin · Equipo médico / Tutores | `/api/v1/usuarios`, `/api/v1/tutores` | `usuarios.*` |
+| Médico · Pacientes / OMS / Reglas | `/api/v1/pacientes`, `/api/v1/pre-diagnostico-nutricional`, `/api/v1/reglas-medicas` | `usuarios.paciente`, `clinico.*`, `heuristico.*`, `referencia.oms_*` |
+| Nutricionista · Catálogo y planes | `/api/v1/ingredientes`, `/api/v1/recetas`, `/api/v1/nutricionista/etiquetas`, `/api/v1/plan-manual`, `/api/v1/composicion` | `nutricion.*`, `interaccion.plan_*` |
+| Tutor · Seguimiento diario | `/api/v1/tutor/mis-pacientes`, `/api/v1/tutor/plan-diario`, `/api/v1/tutor/consumo`, `/api/v1/tutor/preferencias`, `/api/v1/tutor/lista-compras`, `/api/v1/tutor/evaluar-receta` | `usuarios.tutor_paciente`, `interaccion.*`, `nutricion.receta` |
 
 ---
 
-## 8. TECNOLOGÍAS Y VERSIONES
+## 8. Tecnologías y Versiones
 
 ### 8.1 Backend
 
-| Tecnología | Versión | Propósito |
-|-----------|---------|-----------|
-| Python | 3.11+ | Lenguaje de programación |
-| FastAPI | 0.115.12 | Framework web ASGI |
-| Uvicorn | 0.34.0 | Servidor ASGI |
-| Pydantic | 2.11.3 | Validación de datos y settings |
-| psycopg | 3.2.6 | Driver PostgreSQL |
-| psycopg-pool | 3.2.6 | Pool de conexiones |
-| Supabase SDK | 2.15.0 | Cliente Supabase |
-| python-jose | 3.3.0 | JWT handling |
-| httpx | 0.28.1 | Cliente HTTP |
-| orjson | 3.10.16 | Serialización JSON rápida |
-| openpyxl | 3.1.5 | Importación Excel |
+- Python `3.11+`, FastAPI `0.115.12`, Uvicorn `0.34.0`, Pydantic `2.11.3`, `psycopg` / `psycopg-pool` `3.2.6`, Supabase SDK `2.15.0`, `python-jose` `3.3.0`, `httpx` `0.28.1`, `orjson` `3.10.16`, `openpyxl` `3.1.5`.
 
 ### 8.2 Frontend
 
-| Tecnología | Versión | Propósito |
-|-----------|---------|-----------|
-| Dart SDK | >=3.3.0 | Lenguaje de programación |
-| Flutter | 3.x | Framework UI multi-plataforma |
-| flutter_riverpod | ^2.5.1 | State Management |
-| supabase_flutter | ^2.8.0 | Cliente Supabase (Auth + Realtime) |
-| dio | 5.8.0+1 | Cliente HTTP |
-| google_fonts | ^6.2.1 | Tipografía (Lato, Montserrat) |
-| fl_chart | ^1.2.0 | Gráficos |
-| intl | ^0.20.0 | Internacionalización (es_EC) |
-| image_picker | ^1.1.2 | Selección de imágenes |
-| flutter_image_compress | ^2.4.0 | Compresión de imágenes |
+- Dart `>=3.3.0`, Flutter `3.x`, `flutter_riverpod` `^2.5.1`, `supabase_flutter` `^2.8.0`, `dio` `5.8.0+1`, `google_fonts` `^6.2.1`, `fl_chart` `^1.2.0`, `intl` `^0.20.0`, `image_picker` `^1.1.2`, `flutter_image_compress` `^2.4.0`.
 
 ### 8.3 Base de Datos
 
-| Tecnología | Versión | Propósito |
-|-----------|---------|-----------|
-| PostgreSQL | 17.6 | Base de datos relacional |
-| Supabase | - | Plataforma cloud (hosting, auth, storage) |
-
-### 8.4 Edge Functions
-
-| Función | Estado | Propósito |
-|---------|--------|-----------|
-| `reemplazo-equivalente` | Activa (JWT verificado) | Consulta sustitutos activos de un ingrediente en `nutricion.sustituto_ingrediente`. |
-| `plan-inteligente` | Deshabilitada (`410 Gone`) | Bloqueada por seguridad clínica (no filtra alergias ni reglas reumáticas); usar `/api/v1/plan-automatico` o `/api/v1/tutor/generar-plan-automatico`. |
-| `recomendacion-puntual` | Deshabilitada (`410 Gone`) | Bloqueada por seguridad clínica; usar `/api/v1/recetas-permitidas` o `/api/v1/tutor/recetas-seguras/{id_paciente}`. |
+- PostgreSQL `17.6` en Supabase.
 
 ---
 
-## 9. PATRONES DE DISEÑO IMPLEMENTADOS
+## 9. Patrones de Diseño Implementados
 
-| Patrón | Dónde se usa | Beneficio |
-|--------|-------------|-----------|
-| **Arquitectura por Capas** | Backend (`api` → `aplicacion` → `domain` → `infraestructura`) | Separación de preocupaciones y capa `domain` 100% pura |
-| **Ports & Adapters** | Backend (`interfaces.py` → `repositorios/*.py`) | Independencia de tecnología de BD |
-| **Inyección de Dependencias** | Backend (`dependencias.py`) | Desacoplamiento entre capas |
-| **Repository Pattern** | Backend (`repositorios/*.py`) | Abstracción de acceso a datos |
-| **Module Registry** | Frontend (`role_module_registry.dart`) | Navegación modular por rol |
-| **Provider Pattern (Riverpod)** | Frontend (`providers`) | Estado reactivo y desacoplado |
-| **DTO Pattern** | Backend (`dtos/` y Pydantic models) | Validación estricta de entrada/salida (evita mass assignment) |
-| **Exception Hierarchy** | Backend (`excepciones.py`) | Manejo consistente de errores |
-| **Strategy Pattern** | Backend (`servicio_planificador.py`, `servicio_heuristico.py`) | Algoritmos intercambiables |
-| **Singleton** | Backend (`config.py get_settings`, `supabase/client.py`) | Instancia única de configuración y clientes |
-| **Context Manager** | Backend (`database/db.py db_cursor`) | Gestión segura de conexiones y reintentos en `getconn()` |
+- **Capas y puertos/adaptadores:** `domain` sin acoplamiento a frameworks; repositorios desacoplados en `infraestructura`.
+- **Control de entrada y estado:** DTOs estrictos, `RoleModuleRegistry`, Riverpod, `ErrorDominio`, *Strategy*, *Singleton* y `db_cursor()`.
 
 ---
 
-## 10. CONSIDERACIONES DE CALIDAD
+## 10. Consideraciones de Calidad
 
-### 10.1 Seguridad
-- **Autenticación JWT fail-closed:** validación HS256 / Supabase Auth API sin aceptar claims sin firma ante errores de red, `429` o `5xx`.
-- **Autorización autoritativa desde BD:** roles obtenidos de `usuarios.usuario` / `usuarios.usuario_rol` (se ignora `user_metadata` editable por el cliente). Verificación de cuenta activa en modo *fail-closed* (`503` si falla BD).
-- **Protección contra IDOR y Mass Assignment:** validación de pertenencia tutor-paciente en `/tutor/*` y planes; DTO explícito `UpdateMyProfileRequest` en `PUT /perfil/mi-perfil`; whitelist `(esquema, tabla)` en `/crud/catalog`.
-- **Seguridad clínica y de horarios:** generación/recomendación de planes centralizada en FastAPI con reglas reumáticas y alergias; validación de consumo con hora del servidor (`America/Guayaquil`).
-- **RLS y caché segura:** script `supabase/sql/hu16_rls_audit_and_hardening.sql` para auditoría y endurecimiento RLS en tablas clínicas; `Cache-Control: no-store` en `/usuarios` y `/perfil`.
-
-### 10.2 Rendimiento
-- **Pool de conexiones:** `psycopg_pool` con reintento seguro únicamente en `getconn()`.
-- **Cache:** LRU cache en settings, clientes Supabase y curvas OMS; caché en memoria `simple_cache.py` con límite máximo y poda de expirados.
-- **Serialización y compresión:** `ORJSONResponse` y `GZipMiddleware`.
-- **Índices:** trigramas (`pg_trgm`) para búsqueda rápida de ingredientes.
-- **Timeouts Dio:** `15s` conexión, `30s` envío/recepción (`lib/core/network/api_client.dart`).
-
-### 10.3 Mantenibilidad y Pruebas
-- **Routers separados por responsabilidad:** extracción del CRUD de nutrición a `puntos_entrada_crud_nutricion.py` (registrado en `route_registry.py`).
-- **Pruebas automatizadas:** suite unitaria de backend (`backend/tests/test_seguridad_y_catalogos.py`, compatible con `unittest` y `pytest`) y Flutter (`frontend/flutter_app/test/core_utils_test.dart`).
-- **Integración continua:** workflow `.github/workflows/ci.yml` (`compileall`, `unittest`, `flutter analyze`, `flutter test`).
-- **Logging estructurado:** errores no controlados y fallos de repositorios registrados con `logging.exception` (sin `print` de payloads clínicos ni rutas locales).
-
----
-
-*Documento actualizado el: 25/12/2026*
-*Proyecto: ReumaNutri - Sistema de Gestión Nutricional para Enfermedades Reumáticas*
-*Versión: 1.1.0*
+- **Seguridad:** JWT *fail-closed*, roles desde BD (`503` si falla la verificación), anti-IDOR en `/tutor/*`, DTO explícito en `PUT /perfil/mi-perfil`, *whitelist* `(esquema, tabla)`, ventana horaria en `America/Guayaquil`, `Cache-Control: no-store` en perfiles/usuarios y auditoría RLS (`hu16_rls_audit_and_hardening.sql`).
+- **Rendimiento:** `psycopg_pool` con reintento acotado en `getconn()`, cachés LRU y en memoria con poda, `ORJSONResponse`, `GZipMiddleware`, índices `pg_trgm` y *timeouts* en Dio (`15s` conexión / `30s` transferencia).
+- **Mantenibilidad y CI:** routers segmentados, pruebas en `backend/tests/` y `frontend/flutter_app/test/`, y pipeline `.github/workflows/ci.yml` (`compileall`, `unittest`, `flutter analyze`, `flutter test`) con `logging.exception`.
