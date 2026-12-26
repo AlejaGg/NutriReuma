@@ -139,12 +139,12 @@ class _TutorGustosPageState extends ConsumerState<TutorGustosPage> {
                           boxShadow: [
                             if (isSelected)
                               BoxShadow(
-                                  color: AppTema.verdeSalud.withOpacity(0.3),
+                                  color: AppTema.verdeSalud.withValues(alpha: 0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 6))
                             else
                               BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
+                                  color: Colors.black.withValues(alpha: 0.04),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3)),
                           ],
@@ -222,7 +222,7 @@ class _TutorGustosPageState extends ConsumerState<TutorGustosPage> {
                           backgroundColor: AppTema.verdeSalud,
                           foregroundColor: Colors.white,
                           elevation: 4,
-                          shadowColor: AppTema.verdeSalud.withOpacity(0.4),
+                          shadowColor: AppTema.verdeSalud.withValues(alpha: 0.4),
                         ),
                         onPressed: _isSaving ? null : _guardarCambios,
                         icon: _isSaving

@@ -94,7 +94,7 @@ class AppTema {
         foregroundColor: const Color(0xFF1E293B),
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: Colors.black.withOpacity(0.06),
+        shadowColor: Colors.black.withValues(alpha: 0.06),
         centerTitle: false,
         titleTextStyle: headlineTheme.titleLarge?.copyWith(
           color: const Color(0xFF1E293B),
@@ -108,7 +108,7 @@ class AppTema {
       cardTheme: CardThemeData(
         color: const Color(0xFFF8FAFC),
         elevation: 1,
-        shadowColor: Colors.black.withOpacity(0.04),
+        shadowColor: Colors.black.withValues(alpha: 0.04),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
@@ -142,8 +142,8 @@ class AppTema {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 4,
-        shadowColor: Colors.black.withOpacity(0.08),
-        indicatorColor: azulPrincipal.withOpacity(0.12),
+        shadowColor: Colors.black.withValues(alpha: 0.08),
+        indicatorColor: azulPrincipal.withValues(alpha: 0.12),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return headlineTheme.labelMedium

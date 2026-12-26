@@ -17,14 +17,7 @@ Deno.serve(async (req) => {
         headers: { "Content-Type": "application/json" },
       });
     }
-
-    const { patient_id, days = 7, meals_per_day = 4, start_date } = await req.json();
-    if (!patient_id) {
-      return new Response(JSON.stringify({ error: "patient_id is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+    const token = authHeader.slice("Bearer ".length).trim();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -36,6 +29,33 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceRole);
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return new Response(JSON.stringify({ error: "Invalid or expired token" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { patient_id, days = 7, meals_per_day = 4, start_date } = await req.json();
+    if (!patient_id) {
+      return new Response(JSON.stringify({ error: "patient_id is required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // Seguridad clínica: esta función legacy no aplica reglas reumáticas ni alergias.
+    // Bloqueamos la generación insegura hasta delegar en el motor FastAPI (/api/v1/tutor/generar-plan-automatico).
+    return new Response(
+      JSON.stringify({
+        error: "Endpoint deshabilitado por seguridad clínica. Use el motor FastAPI (/api/v1/plan-automatico o /api/v1/tutor/generar-plan-automatico), que aplica alergias, restricciones y reglas reumáticas.",
+      }),
+      {
+        status: 410,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
     const parsedDays = Number.isFinite(Number(days)) ? Math.max(1, Math.min(30, Number(days))) : 7;
     const parsedMeals = Number.isFinite(Number(meals_per_day))
       ? Math.max(1, Math.min(8, Number(meals_per_day)))

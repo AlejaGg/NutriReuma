@@ -7,7 +7,6 @@ import "package:google_fonts/google_fonts.dart";
 import "package:intl/intl.dart";
 import "package:dio/dio.dart";
 
-import "../../../core/state/app_providers.dart";
 import "../../../core/theme/app_theme.dart";
 import "../../../shared/widgets/layout_components.dart";
 import "../data/repositorio_medico.dart";
@@ -162,7 +161,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: AppTema.azulPrincipal,
               onPrimary: Colors.white,
               onSurface: AppTema.azulOscuro,
@@ -257,9 +256,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
     if (_pacCanton != null && _parroquiasCat.isNotEmpty) {
       _parroquiasFiltradas =
           _parroquiasCat.where((p) => p['id_canton'] == _pacCanton).toList();
-      if (resetSelection)
+      if (resetSelection) {
         _pacParroquia = null;
-      else {
+      } else {
         bool existe = _parroquiasFiltradas.any((p) => p['id'] == _pacParroquia);
         if (!existe && _pacParroquia != null) _pacParroquia = null;
       }
@@ -574,8 +573,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                     physics: const NeverScrollableScrollPhysics(),
                     onStepContinue: () {
                       bool stepValid = false;
-                      if (_currentStep == 0) stepValid = _formKeyTutor.currentState?.validate() ?? false;
-                      else if (_currentStep == 1) stepValid = _formKeyPaciente.currentState?.validate() ?? false;
+                      if (_currentStep == 0) {
+                        stepValid = _formKeyTutor.currentState?.validate() ?? false;
+                      } else if (_currentStep == 1) stepValid = _formKeyPaciente.currentState?.validate() ?? false;
                       else if (_currentStep == 2) stepValid = _formKeyClinico.currentState?.validate() ?? false;
 
                       if (_validateCurrentStep(_currentStep) && stepValid) {
@@ -584,8 +584,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                           if (_currentStep == 2) {
                             _debouncedOMS();
                           }
-                        } else
+                        } else {
                           _finish();
+                        }
                       } else {
                         if (_currentStep == 0) {
                           if (!_cedulaValida(_tutCedula)) {
@@ -784,12 +785,13 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
           const SizedBox(width: 12),
           IconButton.filled(
               onPressed: () {
-                if (_cedulaValida(_tutCedula))
+                if (_cedulaValida(_tutCedula)) {
                   _buscarTutor(_tutCedula.text);
-                else
+                } else {
                   NutriSnack.show(context,
                       "La cédula del tutor debe tener exactamente 10 dígitos.",
                       isError: true, ref: ref);
+                }
               },
               icon: const Icon(Icons.search),
               style: IconButton.styleFrom(
@@ -1012,7 +1014,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTema.azulPrincipal.withOpacity(0.1),
+                  color: AppTema.azulPrincipal.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Padding(
@@ -1073,7 +1075,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
 
 
   Widget _buildSendingOverlay() => Container(
-      color: Colors.black.withOpacity(0.85),
+      color: Colors.black.withValues(alpha: 0.85),
       child: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (!_showSuccess)
@@ -1405,7 +1407,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
     if (changes.isEmpty) {
       showDialog(
         context: context,
-        barrierColor: Colors.black.withOpacity(0.8),
+        barrierColor: Colors.black.withValues(alpha: 0.8),
         barrierDismissible: false,
         builder: (ctx) => Center(
           child: Column(
@@ -1790,12 +1792,13 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
               const SizedBox(width: 12),
               IconButton.filled(
                   onPressed: () {
-                    if (_cedulaValida(_tutCedula))
+                    if (_cedulaValida(_tutCedula)) {
                       _buscarTutor(_tutCedula.text);
-                    else
+                    } else {
                       NutriSnack.show(context,
                           "La cédula del tutor debe tener exactamente 10 dígitos.",
                           isError: true, ref: ref);
+                    }
                   },
                   icon: const Icon(Icons.search),
                   style: IconButton.styleFrom(
@@ -2362,7 +2365,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                      color: AppTema.verdeSalud.withOpacity(0.1),
+                      color: AppTema.verdeSalud.withValues(alpha: 0.1),
                       shape: BoxShape.circle),
                   child: Icon(activeIcon, color: AppTema.verdeSalud, size: 20),
                 ),
@@ -2377,7 +2380,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                    color: AppTema.verdeSalud.withOpacity(0.1),
+                    color: AppTema.verdeSalud.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20)),
                 child: Text("${val.toInt()}/$max",
                     style: GoogleFonts.inter(
@@ -2501,7 +2504,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: AppTema.verdeSalud.withOpacity(0.1),
+                color: AppTema.verdeSalud.withValues(alpha: 0.1),
                 shape: BoxShape.circle),
             child: const Text("⏱️", style: TextStyle(fontSize: 20)),
           ),
@@ -2557,13 +2560,13 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _brote
-            ? Colors.red.withOpacity(0.05)
-            : AppTema.verdeSalud.withOpacity(0.05),
+            ? Colors.red.withValues(alpha: 0.05)
+            : AppTema.verdeSalud.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
             color: _brote
-                ? Colors.red.withOpacity(0.1)
-                : AppTema.verdeSalud.withOpacity(0.1)),
+                ? Colors.red.withValues(alpha: 0.1)
+                : AppTema.verdeSalud.withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -2599,7 +2602,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
           ),
           Switch.adaptive(
               value: _brote,
-              activeColor: Colors.red,
+              activeThumbColor: Colors.red,
               onChanged: (v) => setState(() => _brote = v)),
         ],
       ),
@@ -2755,8 +2758,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                         (item['id_subgrupo_alimentario'] as num?)?.toInt() ??
                             (item['id_subgrupo'] as num?)?.toInt();
                     if (_ingredientesBloqueados.contains(id)) return;
-                    if (idSub != null && _subgruposBloqueados.contains(idSub))
+                    if (idSub != null && _subgruposBloqueados.contains(idSub)) {
                       return;
+                    }
                     _selectedIngredientes.add(Map<String, dynamic>.from(item));
                   }
                 }
@@ -2879,8 +2883,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
           (e['id_subgrupo'] as num?)?.toInt();
       if (!isIngredientes && blockedIds.contains(id)) return true;
       if (isIngredientes && blockedIngredientIds.contains(id)) return false;
-      if (isIngredientes && idSub != null && blockedIds.contains(idSub))
+      if (isIngredientes && idSub != null && blockedIds.contains(idSub)) {
         return false;
+      }
       if (!showSearch || q.isEmpty) return true;
       final name = _norm(e['nombre']).toLowerCase();
       final syns = (e['sinonimos'] as List? ?? [])
@@ -2983,7 +2988,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                           color: locked
                               ? Colors.grey.shade100
                               : isSel
-                                  ? AppTema.verdeSalud.withOpacity(0.12)
+                                  ? AppTema.verdeSalud.withValues(alpha: 0.12)
                                   : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
@@ -3199,10 +3204,11 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
       child: InkWell(
         onTap: () => setState(() {
           _lactosa = val;
-          if (val)
+          if (val) {
             _restriccionesAlimentarias.add("INTOLERANCIA_LACTOSA");
-          else
+          } else {
             _restriccionesAlimentarias.remove("INTOLERANCIA_LACTOSA");
+          }
         }),
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
@@ -3219,7 +3225,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
             boxShadow: [
               if (sel)
                 BoxShadow(
-                    color: greenBrand.withOpacity(0.05),
+                    color: greenBrand.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4))
             ],
@@ -3260,9 +3266,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
 
   Widget _restrictionChip(String name, String code, bool isSel) {
     IconData icon = Icons.restaurant_outlined;
-    if (code.contains("GLUTEN"))
+    if (code.contains("GLUTEN")) {
       icon = Icons.grain_outlined;
-    else if (code.contains("FRUCTOSA"))
+    } else if (code.contains("FRUCTOSA"))
       icon = Icons.apple_outlined;
     else if (code.contains("HISTAMINA"))
       icon = Icons.science_outlined;
@@ -3291,7 +3297,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isSel ? AppTema.verdeSalud.withOpacity(0.05) : Colors.white,
+          color: isSel ? AppTema.verdeSalud.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: isSel ? AppTema.verdeSalud : Colors.grey.shade200,
@@ -3344,7 +3350,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                     color: sel
-                        ? greenBrand.withOpacity(0.3)
+                        ? greenBrand.withValues(alpha: 0.3)
                         : const Color(0xFFE2E8F0)),
               ),
               child: ExpansionTile(
@@ -3604,9 +3610,9 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
   Widget _buildProfessionalPrediagnosis() => Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-          color: _omsColor.withOpacity(0.06),
+          color: _omsColor.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: _omsColor.withOpacity(0.2), width: 2)),
+          border: Border.all(color: _omsColor.withValues(alpha: 0.2), width: 2)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Row(children: [
@@ -3701,7 +3707,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _omsColor.withOpacity(0.2)),
+            border: Border.all(color: _omsColor.withValues(alpha: 0.2)),
           ),
           child: _buildClinicalSummaryBullets(),
         ),
@@ -4104,7 +4110,7 @@ class _RegistroPacientePageState extends ConsumerState<RegistroPacientePage> {
         Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-                color: AppTema.azulPrincipal.withOpacity(0.12),
+                color: AppTema.azulPrincipal.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12)),
             child: Icon(i, size: 20, color: AppTema.azulPrincipal)),
         const SizedBox(width: 18),

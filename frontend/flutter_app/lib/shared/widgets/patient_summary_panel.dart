@@ -57,7 +57,7 @@ class _PatientSummaryPanelState extends State<PatientSummaryPanel> {
     final restriccionesTexto = restriccionesActivas
         .map((res) => _prettyClinicalLabel(res.nombre))
         .toList();
-    final restriccionesLabel = 'RESTRICCIONES MEDICAS';
+    const restriccionesLabel = 'RESTRICCIONES MEDICAS';
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -370,7 +370,7 @@ class _SummaryCard extends StatelessWidget {
         border: Border.all(color: const Color(0xFFF1F5F9)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -381,7 +381,7 @@ class _SummaryCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.08),
+              color: iconColor.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: iconColor, size: 20),
@@ -441,7 +441,7 @@ class _ListSummaryCard extends StatelessWidget {
         border: Border.all(color: const Color(0xFFF1F5F9)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -455,7 +455,7 @@ class _ListSummaryCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.08),
+                  color: iconColor.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, color: iconColor, size: 20),

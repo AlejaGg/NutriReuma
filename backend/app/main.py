@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -55,14 +56,15 @@ app.add_middleware(
 from starlette.middleware.gzip import GZipMiddleware
 app.add_middleware(GZipMiddleware, minimum_size=500)
 
-# Middleware simple para añadir cabeceras de cache en GETs de endpoints de catalogos y form-data
+# Middleware simple para añadir cabeceras de cache privadas en GETs de endpoints de catalogos y form-data
 CACHE_PATH_PREFIXES = (
     "/api/v1/crud/catalog",
     "/api/v1/reglas-nutricionales/form-data",
     "/api/v1/reglas-menu-combinaciones",
     "/api/v1/ingredientes-lista",
-    "/api/v1/usuarios",
 )
+
+logger = logging.getLogger("nutrireuma.api")
 
 @app.middleware("http")
 async def add_cache_headers(request: Request, call_next):
@@ -72,11 +74,13 @@ async def add_cache_headers(request: Request, call_next):
             path = request.url.path
             for p in CACHE_PATH_PREFIXES:
                 if path.startswith(p):
-                    # short-lived cache to reduce repeated work from UI during navigation
-                    response.headers.setdefault("Cache-Control", "public, max-age=30")
+                    response.headers.setdefault("Cache-Control", "private, max-age=30")
                     break
+            else:
+                if path.startswith("/api/v1/usuarios") or path.startswith("/api/v1/perfil"):
+                    response.headers.setdefault("Cache-Control", "no-store")
     except Exception:
-        pass
+        logger.debug("No se pudo establecer cabecera Cache-Control", exc_info=True)
     return response
 
 
@@ -105,6 +109,12 @@ async def manejador_error_regla_negocio(request: Request, exc: ErrorReglaNegocio
 
 @app.exception_handler(Exception)
 async def manejador_error_inesperado(request: Request, exc: Exception):
+    logger.exception(
+        "Error no controlado en %s %s: %s",
+        request.method,
+        request.url.path,
+        exc,
+    )
     return ORJSONResponse(
         status_code=HTTP_500_INTERNAL_SERVER_ERROR,
         content={"error": "Error Interno", "mensaje": "Ha ocurrido un error inesperado en el sistema"}

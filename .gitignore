@@ -41,8 +41,10 @@ frontend/flutter_app/macos/Pods/
 frontend/flutter_app/linux/flutter/ephemeral/
 frontend/flutter_app/windows/flutter/ephemeral/
 
-# Logs
+# Logs y artefactos locales
 *.log
+runtime_logs/
+backend/.backend_fingerprint_web.txt
 
 #folders
 backup_bd/

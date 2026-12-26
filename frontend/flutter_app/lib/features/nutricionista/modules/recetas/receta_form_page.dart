@@ -686,10 +686,11 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
                 selectedColor: AppTema.azulPrincipal,
                 onSelected: (val) {
                   setState(() {
-                    if (val)
+                    if (val) {
                       selected.add(opt['id']);
-                    else
+                    } else {
                       selected.remove(opt['id']);
+                    }
                   });
                 },
               );
@@ -837,8 +838,9 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
         _ctrlTCoccion.text = _enteroTexto(
             decoded['tiempo_coccion'] ?? decoded['tiempo_coccion_min'],
             fallback: _ctrlTCoccion.text);
-        if (decoded.containsKey('dificultad'))
+        if (decoded.containsKey('dificultad')) {
           _dificultad = _normalizarDificultad(decoded['dificultad']);
+        }
         _activa =
             decoded['activa'] is bool ? decoded['activa'] as bool : _activa;
         _imagenUrl = _texto(decoded['imagen_url'], fallback: _imagenUrl ?? '');
@@ -1311,7 +1313,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
             border: Border.all(color: const Color(0xFFE2E8F0), width: 2),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 4)),
             ],
@@ -1498,7 +1500,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
             child: Center(
               child: Switch(
                 value: ing['es_principal'] == true,
-                activeColor: AppTema.verdeSalud,
+                activeThumbColor: AppTema.verdeSalud,
                 onChanged: (v) {
                   setState(() => _ingredientes[index]['es_principal'] = v);
                 },
@@ -1720,7 +1722,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
                       : const Color(0xFFE2E8F0))),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.02),
+                color: Colors.black.withValues(alpha: 0.02),
                 blurRadius: 8,
                 offset: const Offset(0, 2))
           ]),
@@ -1862,7 +1864,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
                 border: Border.all(color: Colors.grey.shade200),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
+                      color: Colors.black.withValues(alpha: 0.08),
                       blurRadius: 20,
                       offset: const Offset(0, 10))
                 ]),
@@ -1884,7 +1886,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                           color: yaSeleccionada
-                              ? Colors.green.withOpacity(0.1)
+                              ? Colors.green.withValues(alpha: 0.1)
                               : Colors.grey.shade50,
                           shape: BoxShape.circle),
                       child: Icon(
@@ -1933,7 +1935,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.02),
+                color: Colors.black.withValues(alpha: 0.02),
                 blurRadius: 10,
                 offset: const Offset(0, 4))
           ]),
@@ -2009,7 +2011,7 @@ class _RecetaFormPageState extends ConsumerState<RecetaFormPage> {
     return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-            color: AppTema.pastelCeleste.withOpacity(0.3),
+            color: AppTema.pastelCeleste.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           const Icon(Icons.lightbulb_outline_rounded,

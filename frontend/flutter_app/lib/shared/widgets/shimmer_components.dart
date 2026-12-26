@@ -155,12 +155,12 @@ class NutriCardShimmer extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFF1F5F9)),
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const NutriShimmer(width: 120, height: 12),
-          const SizedBox(height: 12),
-          const NutriShimmer(width: 80, height: 24),
+          NutriShimmer(width: 120, height: 12),
+          SizedBox(height: 12),
+          NutriShimmer(width: 80, height: 24),
         ],
       ),
     );

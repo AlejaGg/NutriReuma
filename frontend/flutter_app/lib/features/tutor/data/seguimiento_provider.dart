@@ -62,7 +62,7 @@ class SeguimientoNotifier extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     try {
       await _repo.registrarConsumo(idPlanItem, 1); // 1 = Consumido
-      await ref.refresh(
+      final _ = await ref.refresh(
           planDiarioProvider((idPaciente: idPaciente, fecha: fecha)).future);
       state = const AsyncValue.data(null);
     } catch (e, stack) {

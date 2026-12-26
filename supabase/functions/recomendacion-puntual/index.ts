@@ -17,14 +17,7 @@ Deno.serve(async (req) => {
         headers: { "Content-Type": "application/json" },
       });
     }
-
-    const { patient_id, momento_codigo } = await req.json();
-    if (!patient_id) {
-      return new Response(JSON.stringify({ error: "patient_id is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+    const token = authHeader.slice("Bearer ".length).trim();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -36,6 +29,32 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceRole);
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return new Response(JSON.stringify({ error: "Invalid or expired token" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { patient_id, momento_codigo } = await req.json();
+    if (!patient_id) {
+      return new Response(JSON.stringify({ error: "patient_id is required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // Seguridad clínica: esta función legacy no filtra alergias, restricciones ni reglas reumáticas.
+    return new Response(
+      JSON.stringify({
+        error: "Endpoint deshabilitado por seguridad clínica. Use el motor FastAPI (/api/v1/tutor/recetas-seguras/{id_paciente} o /api/v1/recetas-permitidas).",
+      }),
+      {
+        status: 410,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
     let idMomento: number | null = null;
 
     if (typeof momento_codigo === "string" && momento_codigo.trim().length > 0) {

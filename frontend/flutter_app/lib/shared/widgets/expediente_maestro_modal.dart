@@ -431,7 +431,7 @@ class _ExpedienteMaestroModalState extends State<ExpedienteMaestroModal> {
                         : const Color(0xFF1E293B)),
               ),
               const SizedBox(width: 24),
-              Expanded(child: const SizedBox.shrink()),
+              const Expanded(child: SizedBox.shrink()),
             ],
           ),
           const SizedBox(height: 20),

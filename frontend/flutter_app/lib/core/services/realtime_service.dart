@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 import "../state/app_providers.dart";
@@ -163,7 +164,9 @@ class RealtimeService {
               try {
                 final res = await supabase.schema('usuarios').from('paciente').select('nombre_completo').eq('id', pacienteId).single();
                 nombre = res['nombre_completo'] ?? nombre;
-              } catch (_) {}
+              } catch (e) {
+                debugPrint("Realtime: error obteniendo nombre de paciente $pacienteId: $e");
+              }
               
               final diag = payload.newRecord['estado_nutricional'] ?? "";
               final isFueraRango = diag.toString().contains("Fuera de rango");
@@ -194,7 +197,9 @@ class RealtimeService {
               try {
                 final res = await supabase.schema('usuarios').from('paciente').select('nombre_completo').eq('id', pacienteId).single();
                 nombre = res['nombre_completo'] ?? nombre;
-              } catch (_) {}
+              } catch (e) {
+                debugPrint("Realtime: error obteniendo nombre de paciente $pacienteId: $e");
+              }
               
               if (payload.eventType == PostgresChangeEvent.insert) {
                 _ref.read(notificationProvider.notifier).add(
@@ -220,7 +225,9 @@ class RealtimeService {
       // 2. Refrescar sesión en Supabase para obtener metadatos actualizados
       try {
         await supabase.auth.refreshSession();
-      } catch (_) {}
+      } catch (e) {
+        debugPrint("Realtime userUpdated: error refrescando sesión: $e");
+      }
 
       // 3. Forzar re-evaluación del perfil
       final updatedProfile = await _ref.refresh(miPerfilProvider.future);

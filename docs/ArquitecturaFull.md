@@ -795,10 +795,11 @@ Tutor (Flutter)
 
 ### 8.4 Edge Functions
 
-| Tecnología | Propósito |
-|-----------|-----------|
-| Deno | Runtime TypeScript serverless |
-| TypeScript | Lenguaje de las edge functions |
+| Función | Estado | Propósito |
+|---------|--------|-----------|
+| `reemplazo-equivalente` | Activa (JWT verificado) | Consulta sustitutos activos de un ingrediente en `nutricion.sustituto_ingrediente`. |
+| `plan-inteligente` | Deshabilitada (`410 Gone`) | Bloqueada por seguridad clínica (no filtra alergias ni reglas reumáticas); usar `/api/v1/plan-automatico` o `/api/v1/tutor/generar-plan-automatico`. |
+| `recomendacion-puntual` | Deshabilitada (`410 Gone`) | Bloqueada por seguridad clínica; usar `/api/v1/recetas-permitidas` o `/api/v1/tutor/recetas-seguras/{id_paciente}`. |
 
 ---
 
@@ -806,44 +807,44 @@ Tutor (Flutter)
 
 | Patrón | Dónde se usa | Beneficio |
 |--------|-------------|-----------|
-| **Arquitectura por Capas** | Backend (api → aplicacion → domain → infraestructura) | Separación de preocupaciones, testabilidad |
-| **Ports & Adapters** | Backend (interfaces.py → repositorios/*.py) | Independencia de tecnología de BD |
-| **Inyección de Dependencias** | Backend (dependencias.py) | Desacoplamiento entre capas |
-| **Repository Pattern** | Backend (repositorios/*.py) | Abstracción de acceso a datos |
-| **Module Registry** | Frontend (role_module_registry.dart) | Navegación por rol sin router |
-| **Provider Pattern (Riverpod)** | Frontend (providers) | Estado reactivo y desacoplado |
-| **DTO Pattern** | Backend (dtos/) | Separación entre modelo interno y API |
-| **Exception Hierarchy** | Backend (excepciones.py) | Manejo consistente de errores |
-| **Strategy Pattern** | Backend (servicio_planificador.py, servicio_heuristico.py) | Algoritmos intercambiables |
-| **Singleton** | Backend (config.py get_settings, supabase/client.py) | Instancia única de configuración y clientes |
-| **Context Manager** | Backend (database/db.py db_cursor) | Gestión de recursos de BD |
+| **Arquitectura por Capas** | Backend (`api` → `aplicacion` → `domain` → `infraestructura`) | Separación de preocupaciones y capa `domain` 100% pura |
+| **Ports & Adapters** | Backend (`interfaces.py` → `repositorios/*.py`) | Independencia de tecnología de BD |
+| **Inyección de Dependencias** | Backend (`dependencias.py`) | Desacoplamiento entre capas |
+| **Repository Pattern** | Backend (`repositorios/*.py`) | Abstracción de acceso a datos |
+| **Module Registry** | Frontend (`role_module_registry.dart`) | Navegación modular por rol |
+| **Provider Pattern (Riverpod)** | Frontend (`providers`) | Estado reactivo y desacoplado |
+| **DTO Pattern** | Backend (`dtos/` y Pydantic models) | Validación estricta de entrada/salida (evita mass assignment) |
+| **Exception Hierarchy** | Backend (`excepciones.py`) | Manejo consistente de errores |
+| **Strategy Pattern** | Backend (`servicio_planificador.py`, `servicio_heuristico.py`) | Algoritmos intercambiables |
+| **Singleton** | Backend (`config.py get_settings`, `supabase/client.py`) | Instancia única de configuración y clientes |
+| **Context Manager** | Backend (`database/db.py db_cursor`) | Gestión segura de conexiones y reintentos en `getconn()` |
 
 ---
 
 ## 10. CONSIDERACIONES DE CALIDAD
 
 ### 10.1 Seguridad
-- **Autenticación:** JWT con Supabase Auth, doble validación (simétrica y asimétrica)
-- **Autorización:** Roles validados en cada endpoint via `require_roles()`
-- **Desactivación de cuentas:** Verificación en cada request
-- **CORS:** Lista blanca de orígenes configurables
-- **Encriptación:** Datos sensibles encriptados (bytea)
+- **Autenticación JWT fail-closed:** validación HS256 / Supabase Auth API sin aceptar claims sin firma ante errores de red, `429` o `5xx`.
+- **Autorización autoritativa desde BD:** roles obtenidos de `usuarios.usuario` / `usuarios.usuario_rol` (se ignora `user_metadata` editable por el cliente). Verificación de cuenta activa en modo *fail-closed* (`503` si falla BD).
+- **Protección contra IDOR y Mass Assignment:** validación de pertenencia tutor-paciente en `/tutor/*` y planes; DTO explícito `UpdateMyProfileRequest` en `PUT /perfil/mi-perfil`; whitelist `(esquema, tabla)` en `/crud/catalog`.
+- **Seguridad clínica y de horarios:** generación/recomendación de planes centralizada en FastAPI con reglas reumáticas y alergias; validación de consumo con hora del servidor (`America/Guayaquil`).
+- **RLS y caché segura:** script `supabase/sql/hu16_rls_audit_and_hardening.sql` para auditoría y endurecimiento RLS en tablas clínicas; `Cache-Control: no-store` en `/usuarios` y `/perfil`.
 
 ### 10.2 Rendimiento
-- **Pool de conexiones:** psycopg_pool para reutilización
-- **Cache:** LRU cache en settings y clientes Supabase
-- **Serialización:** orjson para respuestas JSON rápidas
-- **Índices:** Trigramas para búsqueda de ingredientes
-- **Timeouts:** Configurados (2min connect, 5min receive)
+- **Pool de conexiones:** `psycopg_pool` con reintento seguro únicamente en `getconn()`.
+- **Cache:** LRU cache en settings, clientes Supabase y curvas OMS; caché en memoria `simple_cache.py` con límite máximo y poda de expirados.
+- **Serialización y compresión:** `ORJSONResponse` y `GZipMiddleware`.
+- **Índices:** trigramas (`pg_trgm`) para búsqueda rápida de ingredientes.
+- **Timeouts Dio:** `15s` conexión, `30s` envío/recepción (`lib/core/network/api_client.dart`).
 
-### 10.3 Mantenibilidad
-- **Arquitectura en capas:** Separación clara de responsabilidades
-- **Código organizado por rol:** Tanto frontend como backend
-- **Migraciones SQL:** Versionadas por historia de usuario (HU)
-- **Logging:** Auditoría y registro de errores en esquema `seguridad`
+### 10.3 Mantenibilidad y Pruebas
+- **Routers separados por responsabilidad:** extracción del CRUD de nutrición a `puntos_entrada_crud_nutricion.py` (registrado en `route_registry.py`).
+- **Pruebas automatizadas:** suite unitaria de backend (`backend/tests/test_seguridad_y_catalogos.py`, compatible con `unittest` y `pytest`) y Flutter (`frontend/flutter_app/test/core_utils_test.dart`).
+- **Integración continua:** workflow `.github/workflows/ci.yml` (`compileall`, `unittest`, `flutter analyze`, `flutter test`).
+- **Logging estructurado:** errores no controlados y fallos de repositorios registrados con `logging.exception` (sin `print` de payloads clínicos ni rutas locales).
 
 ---
 
-*Documento de Arquitectura generado el: 08/06/2026*
-*Proyecto: Reuma Nutri - Sistema de Gestión Nutricional para Enfermedades Reumáticas*
-*Versión: 1.0.0*
+*Documento actualizado el: 25/12/2026*
+*Proyecto: ReumaNutri - Sistema de Gestión Nutricional para Enfermedades Reumáticas*
+*Versión: 1.1.0*

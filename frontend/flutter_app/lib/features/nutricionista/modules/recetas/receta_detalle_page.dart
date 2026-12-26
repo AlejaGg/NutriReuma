@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/state/app_providers.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../shared/widgets/layout_components.dart';
 
 class RecetaDetallePage extends ConsumerStatefulWidget {
   final Map<String, dynamic> receta;
@@ -142,7 +141,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: Colors.black.withValues(alpha: 0.03),
                       blurRadius: 15,
                       offset: const Offset(0, 5))
                 ],
@@ -192,7 +191,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 20,
                     offset: const Offset(0, 10)),
               ],
@@ -226,7 +225,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 20,
                     offset: const Offset(0, 10)),
               ],
@@ -281,7 +280,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppTema.pastelCeleste.withOpacity(0.3),
+              color: AppTema.pastelCeleste.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: AppTema.azulPrincipal, size: 20),
@@ -854,7 +853,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
         ),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 4)),
         ],
@@ -871,7 +870,7 @@ class _RecetaDetallePageState extends ConsumerState<RecetaDetallePage>
                 ? const Color(0xFFB71C1C)
                 : (isAlerta
                     ? const Color(0xFF9A6700)
-                    : AppTema.azulPrincipal.withOpacity(0.6)),
+                    : AppTema.azulPrincipal.withValues(alpha: 0.6)),
           ),
           const SizedBox(width: 10),
           Text(

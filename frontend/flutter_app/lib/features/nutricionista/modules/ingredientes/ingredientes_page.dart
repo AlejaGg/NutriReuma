@@ -822,7 +822,7 @@ class _IngredientesDataSource extends DataTableSource {
               alignment: Alignment.centerLeft,
               child: Switch(
                 value: ing['activo'] ?? true,
-                activeColor: AppTema.verdeSalud,
+                activeThumbColor: AppTema.verdeSalud,
                 onChanged: (v) => onToggleStatus(ing['id'], v),
               ),
             ),

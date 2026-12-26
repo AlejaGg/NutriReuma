@@ -40,7 +40,7 @@ class _HeatLabel extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
+              color: iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Icon(icon, size: 14, color: iconColor),
@@ -853,7 +853,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
 
   Widget _buildLoadingOverlay() {
     return Container(
-        color: Colors.black.withOpacity(0.6),
+        color: Colors.black.withValues(alpha: 0.6),
         child: Center(
             child: Container(
                 padding:
@@ -898,7 +898,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppTema.azulPrincipal.withOpacity(0.1),
+                      color: AppTema.azulPrincipal.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Padding(
@@ -1019,7 +1019,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             border: Border.all(color: const Color(0xFFF1F5F9)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withOpacity(0.04),
+                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
                 blurRadius: 24,
                 offset: const Offset(0, 10),
               )
@@ -1034,7 +1034,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 color: (_controlMensualYaHecho
                         ? AppTema.azulPrincipal
                         : Colors.orange)
-                    .withOpacity(0.08),
+                    .withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -1130,7 +1130,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
               border: Border.all(color: const Color(0xFFE2E8F0)),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
+                    color: Colors.black.withValues(alpha: 0.03),
                     blurRadius: 10,
                     offset: const Offset(0, 4))
               ]),
@@ -1196,9 +1196,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               margin: const EdgeInsets.only(bottom: 32),
               decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.1),
+                  color: Colors.green.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.green.withOpacity(0.3))),
+                  border: Border.all(color: Colors.green.withValues(alpha: 0.3))),
               child: Row(children: [
                 const Icon(Icons.check_circle_rounded,
                     color: Colors.green, size: 24),
@@ -1217,9 +1217,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 padding: const EdgeInsets.all(16),
                 margin: const EdgeInsets.only(bottom: 24),
                 decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
+                    color: Colors.orange.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.orange.withOpacity(0.3))),
+                    border: Border.all(color: Colors.orange.withValues(alpha: 0.3))),
                 child: Row(children: [
                   const Icon(Icons.info_outline, color: Colors.orange),
                   const SizedBox(width: 12),
@@ -1650,7 +1650,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             boxShadow: [
               if (sel)
                 BoxShadow(
-                    color: greenBrand.withOpacity(0.05),
+                    color: greenBrand.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4))
             ],
@@ -1722,7 +1722,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isSel ? greenBrand.withOpacity(0.05) : Colors.white,
+          color: isSel ? greenBrand.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: isSel ? greenBrand : Colors.grey.shade200, width: 1.5),
@@ -1777,7 +1777,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withOpacity(0.05), blurRadius: 10)
+                          color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
                     ]),
                 child: ListView.separated(
                     shrinkWrap: true,
@@ -1855,7 +1855,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                     color: sel
-                        ? greenBrand.withOpacity(0.3)
+                        ? greenBrand.withValues(alpha: 0.3)
                         : const Color(0xFFE2E8F0))),
             child: ExpansionTile(
               key: Key("temp_ctrl_$id"),
@@ -1953,7 +1953,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           child: Text(
-            "Quedan " + diasRestantes.toString() + " días",
+            "Quedan $diasRestantes días",
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
                 fontSize: 10,
@@ -1969,9 +1969,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
     return Container(
         padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-            color: _omsColor.withOpacity(0.06),
+            color: _omsColor.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: _omsColor.withOpacity(0.2), width: 2)),
+            border: Border.all(color: _omsColor.withValues(alpha: 0.2), width: 2)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Row(children: [
@@ -2060,7 +2060,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _omsColor.withOpacity(0.2)),
+              border: Border.all(color: _omsColor.withValues(alpha: 0.2)),
             ),
             child: _buildClinicalSummaryBullets(),
           ),
@@ -2215,7 +2215,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: greenBrand.withOpacity(0.1), shape: BoxShape.circle),
+                    color: greenBrand.withValues(alpha: 0.1), shape: BoxShape.circle),
                 child: Icon(icon, color: greenBrand, size: 20)),
             const SizedBox(width: 12),
             Text(title,
@@ -2331,7 +2331,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: AppTema.verdeSalud.withOpacity(0.1),
+                color: AppTema.verdeSalud.withValues(alpha: 0.1),
                 shape: BoxShape.circle),
             child: const Text("⏱️", style: TextStyle(fontSize: 20)),
           ),
@@ -2394,13 +2394,13 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: _brote
-              ? Colors.red.withOpacity(0.05)
-              : greenBrand.withOpacity(0.05),
+              ? Colors.red.withValues(alpha: 0.05)
+              : greenBrand.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
               color: _brote
-                  ? Colors.red.withOpacity(0.1)
-                  : greenBrand.withOpacity(0.1))),
+                  ? Colors.red.withValues(alpha: 0.1)
+                  : greenBrand.withValues(alpha: 0.1))),
       child: Row(children: [
         Container(
             padding: const EdgeInsets.all(8),
@@ -2440,13 +2440,13 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       width: double.infinity,
       decoration: BoxDecoration(
           color: _brote
-              ? Colors.red.withOpacity(0.1)
-              : greenBrand.withOpacity(0.1),
+              ? Colors.red.withValues(alpha: 0.1)
+              : greenBrand.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: _brote
-                  ? Colors.red.withOpacity(0.2)
-                  : greenBrand.withOpacity(0.2))),
+                  ? Colors.red.withValues(alpha: 0.2)
+                  : greenBrand.withValues(alpha: 0.2))),
       child: Row(children: [
         Icon(_brote ? Icons.error_outline : Icons.verified_outlined,
             color: _brote ? Colors.red : greenBrand),
@@ -2493,11 +2493,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
     String displayDate = v;
     try {
       final dt = DateTime.parse(v);
-      displayDate = dt.year.toString() +
-          "/" +
-          dt.month.toString().padLeft(2, '0') +
-          "/" +
-          dt.day.toString().padLeft(2, '0');
+      displayDate = "${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')}";
     } catch (_) {}
     return InkWell(
         onTap: () async {
@@ -2534,11 +2530,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
     String displayDate = v;
     try {
       final dt = DateTime.parse(v);
-      displayDate = dt.year.toString() +
-          "/" +
-          dt.month.toString().padLeft(2, '0') +
-          "/" +
-          dt.day.toString().padLeft(2, '0');
+      displayDate = "${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')}";
     } catch (_) {}
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -2590,7 +2582,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-                color: AppTema.azulPrincipal.withOpacity(0.12),
+                color: AppTema.azulPrincipal.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12)),
             child: Icon(i, size: 20, color: AppTema.azulPrincipal)),
         const SizedBox(width: 18),
@@ -2817,7 +2809,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 padding: const EdgeInsets.only(right: 16),
                 decoration: BoxDecoration(
                   color: active
-                      ? AppTema.azulPrincipal.withOpacity(0.05)
+                      ? AppTema.azulPrincipal.withValues(alpha: 0.05)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(24),
                 ),
@@ -3368,11 +3360,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           fig4Estado = (last['estado_enfermedad'] ?? 'Seguimiento').toString();
           existeBroteActual = last['en_brote'] == true;
           fig4Interp =
-              "En los últimos controles, la escala de inflamación actual es de ${fig4Infl.toStringAsFixed(0)} sobre 3. " +
-                  (fig4BrotesGrafica > 0
+              "En los últimos controles, la escala de inflamación actual es de ${fig4Infl.toStringAsFixed(0)} sobre 3. ${fig4BrotesGrafica > 0
                       ? "Se han registrado brotes en $fig4BrotesGrafica meses dentro del periodo mostrado. "
-                      : "No se han detectado brotes en el periodo mostrado. ") +
-                  "El estado clínico actual del paciente es $fig4Estado.";
+                      : "No se han detectado brotes en el periodo mostrado. "}El estado clínico actual del paciente es $fig4Estado.";
           jointInterp =
               "En el periodo evaluado se analizaron ${orderedControls.length} controles en ${chartControls.length} meses. El último control muestra $actividadLectura, con rigidez matutina de $rigActual min. El máximo del periodo fue $inflMax inflamadas, $dolMax dolorosas y $rigMax min de rigidez; el promedio de rigidez fue ${rigAvg.toStringAsFixed(1)} min. $tendenciaLectura $rigidezLectura";
         }
@@ -3955,9 +3945,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-              color: color.withOpacity(0.03),
+              color: color.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withOpacity(0.15))),
+              border: Border.all(color: color.withValues(alpha: 0.15))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.lightbulb_outline, color: color, size: 20),
             const SizedBox(width: 12),
@@ -3985,9 +3975,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-              color: color.withOpacity(0.05),
+              color: color.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withOpacity(0.2))),
+              border: Border.all(color: color.withValues(alpha: 0.2))),
           child: Row(children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(width: 16),
@@ -4020,15 +4010,15 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
               show: true,
               drawVerticalLine: true,
               getDrawingHorizontalLine: (v) => v == 0
-                  ? FlLine(color: Colors.green.withOpacity(0.5), strokeWidth: 2)
+                  ? FlLine(color: Colors.green.withValues(alpha: 0.5), strokeWidth: 2)
                   : (v.abs() == 2
                       ? FlLine(
-                          color: Colors.orange.withOpacity(0.3),
+                          color: Colors.orange.withValues(alpha: 0.3),
                           strokeWidth: 1,
                           dashArray: [5, 5])
                       : (v.abs() == 3
                           ? FlLine(
-                              color: Colors.red.withOpacity(0.3),
+                              color: Colors.red.withValues(alpha: 0.3),
                               strokeWidth: 1,
                               dashArray: [5, 5])
                           : FlLine(
@@ -4061,7 +4051,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 dotData: const FlDotData(show: true),
                 belowBarData: BarAreaData(
                     show: true,
-                    color: const Color(0xFF2563EB).withOpacity(0.05)))
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.05)))
           ])));
 
   Widget _buildThermometerGauges(List<dynamic> history) {
@@ -4144,7 +4134,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: color.withOpacity(0.3))),
+            border: Border.all(color: color.withValues(alpha: 0.3))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, color: color, size: 20),
@@ -4199,7 +4189,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                   Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12)),
                       child: Row(children: [
                         Icon(Icons.info_outline, size: 16, color: color),
@@ -4480,9 +4470,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         margin: const EdgeInsets.only(top: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: color.withOpacity(0.05),
+            color: color.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3))),
+            border: Border.all(color: color.withValues(alpha: 0.3))),
         child: Row(children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 12),
@@ -4507,7 +4497,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label + ": ",
+            Text("$label: ",
                 style: GoogleFonts.inter(
                     fontSize: 10,
                     color: baseColor.withValues(alpha: 0.8),
@@ -4527,10 +4517,10 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
 
       // Colores de fondo que combinen y no sean blanco.
       // Si hay brote usamos un fondo rojizo super tenue. Si no, un azul grisaceo claro.
-      final Color normalBg = const Color(0xFFF3F7FA);
-      final Color hoverBg = const Color(0xFFE5EDF4);
-      final Color broteBg = const Color(0xFFFEF2F2);
-      final Color broteHoverBg = const Color(0xFFFEE2E2);
+      const Color normalBg = Color(0xFFF3F7FA);
+      const Color hoverBg = Color(0xFFE5EDF4);
+      const Color broteBg = Color(0xFFFEF2F2);
+      const Color broteHoverBg = Color(0xFFFEE2E2);
 
       final Color currentBg = isBrote
           ? (isHovered ? broteHoverBg : broteBg)
@@ -4663,7 +4653,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       width: 50,
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-          color: greenBrand.withOpacity(0.1),
+          color: greenBrand.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12)),
       child: Column(children: [
         Text(DateFormat('dd').format(d),
@@ -4985,7 +4975,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             border: Border.all(color: const Color(0xFFE2E8F0)),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.01),
+                  color: Colors.black.withValues(alpha: 0.01),
                   blurRadius: 6,
                   offset: const Offset(0, 2))
             ]),
@@ -4994,7 +4984,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: color.withOpacity(0.08), shape: BoxShape.circle),
+                    color: color.withValues(alpha: 0.08), shape: BoxShape.circle),
                 child: Icon(icon, color: color, size: 20)),
             const SizedBox(width: 12),
             Expanded(
@@ -5178,9 +5168,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     final double finalFatigue =
                         (last['nivel_fatiga'] ?? 10).toDouble();
 
-                    String interp = "Las gráficas resumen " +
-                        controls.length.toString() +
-                        " controles médicos registrados en el período seleccionado. ";
+                    String interp = "Las gráficas resumen ${controls.length} controles médicos registrados en el período seleccionado. ";
                     if (finalPain < initialPain) {
                       interp +=
                           "Se observa una mejoría clínica con reducción del dolor. ";
@@ -5329,7 +5317,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             handleBuiltInTouches: true,
             getTouchedSpotIndicator: (barData, spotIndexes) => spotIndexes
                 .map((i) => TouchedSpotIndicatorData(
-                    FlLine(color: color.withOpacity(0.15), strokeWidth: 1.5),
+                    FlLine(color: color.withValues(alpha: 0.15), strokeWidth: 1.5),
                     FlDotData(show: true, getDotPainter: _getSmallDot)))
                 .toList(),
             touchTooltipData: _redesignTooltipData(controls, type),
@@ -5664,7 +5652,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     child: LinearProgressIndicator(
                         value: val / 10,
                         minHeight: 3.5,
-                        backgroundColor: color.withOpacity(0.08),
+                        backgroundColor: color.withValues(alpha: 0.08),
                         valueColor: AlwaysStoppedAnimation<Color>(color)))),
           ],
         ),
@@ -5740,7 +5728,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
         decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: color.withOpacity(0.2))),
+            border: Border.all(color: color.withValues(alpha: 0.2))),
         child: Text(t,
             style: GoogleFonts.inter(
                 fontSize: 8, fontWeight: FontWeight.w800, color: color)),
@@ -6331,7 +6319,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             width: 110,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-                color: color.withOpacity(0.05),
+                color: color.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(16)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -6383,7 +6371,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                                   strokeWidth: 1,
                                   strokeColor: Colors.white)),
                       belowBarData: BarAreaData(
-                          show: true, color: color.withOpacity(0.02)),
+                          show: true, color: color.withValues(alpha: 0.02)),
                     ),
                   ],
                   titlesData: FlTitlesData(
@@ -6439,7 +6427,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                       fitInsideVertically: true,
                       getTooltipColor: (_) => Colors.white,
                       tooltipPadding: const EdgeInsets.all(8),
-                      tooltipBorder: BorderSide(color: color.withOpacity(0.2)),
+                      tooltipBorder: BorderSide(color: color.withValues(alpha: 0.2)),
                       getTooltipItems: (items) => items.map((it) {
                         final idx = it.x.round();
                         if (idx < 0 || idx >= controls.length) {
@@ -6487,7 +6475,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             width: 80,
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-                color: color.withOpacity(0.05),
+                color: color.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(16)),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -6512,7 +6500,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
-                        color: color.withOpacity(0.7))),
+                        color: color.withValues(alpha: 0.7))),
               ],
             ),
           ),
@@ -6649,8 +6637,8 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.purple.withOpacity(0.15),
-                              Colors.purple.withOpacity(0.01)
+                              Colors.purple.withValues(alpha: 0.15),
+                              Colors.purple.withValues(alpha: 0.01)
                             ])),
                   ),
                 ],
@@ -7012,8 +7000,8 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
                                         colors: [
-                                          Colors.purple.withOpacity(0.15),
-                                          Colors.purple.withOpacity(0.01)
+                                          Colors.purple.withValues(alpha: 0.15),
+                                          Colors.purple.withValues(alpha: 0.01)
                                         ])),
                               ),
                             ],
@@ -7105,10 +7093,10 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                            color: Colors.purple.withOpacity(0.03),
+                            color: Colors.purple.withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                                color: Colors.purple.withOpacity(0.1))),
+                                color: Colors.purple.withValues(alpha: 0.1))),
                         child: Row(
                           children: [
                             const Icon(Icons.info_outline,
@@ -7166,13 +7154,13 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                           color: const Color(0xFFF0FDF4),
                           borderRadius: BorderRadius.circular(16),
                           border:
-                              Border.all(color: Colors.green.withOpacity(0.2))),
+                              Border.all(color: Colors.green.withValues(alpha: 0.2))),
                       child: Row(
                         children: [
                           Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.1),
+                                  color: Colors.green.withValues(alpha: 0.1),
                                   shape: BoxShape.circle),
                               child: const Icon(Icons.verified_user_rounded,
                                   color: Colors.green, size: 20)),
@@ -7283,7 +7271,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
               Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A).withOpacity(0.05),
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.05),
                       shape: BoxShape.circle),
                   child: const Icon(Icons.assignment_outlined,
                       size: 18, color: Color(0xFF0F172A))),
@@ -7360,7 +7348,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                   child: LinearProgressIndicator(
                       value: pct,
                       minHeight: 4,
-                      backgroundColor: color.withOpacity(0.1),
+                      backgroundColor: color.withValues(alpha: 0.1),
                       valueColor: AlwaysStoppedAnimation<Color>(color)))),
           const SizedBox(width: 8),
           Text("$count",
@@ -7377,7 +7365,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             color: isBrote ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-                color: (isBrote ? Colors.red : Colors.green).withOpacity(0.1))),
+                color: (isBrote ? Colors.red : Colors.green).withValues(alpha: 0.1))),
         child: Text(isBrote ? "Sí" : "No",
             style: GoogleFonts.inter(
                 fontSize: 8,
@@ -7395,7 +7383,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             border: Border.all(color: const Color(0xFFE2E8F0))),
         child: Row(
           children: [
-            Icon(icon, size: 14, color: color.withOpacity(0.6)),
+            Icon(icon, size: 14, color: color.withValues(alpha: 0.6)),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -7816,7 +7804,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.05),
+          color: color.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -7825,7 +7813,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                  color: color.withOpacity(0.1), shape: BoxShape.circle),
+                  color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
               child: Icon(icon, color: color, size: 12),
             ),
             const SizedBox(width: 8),
@@ -7971,7 +7959,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           width: 10,
           height: 10,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.4),
+            color: color.withValues(alpha: 0.4),
             shape: BoxShape.circle,
             border: Border.all(color: color, width: 1.5),
           ),
@@ -7997,9 +7985,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       margin: const EdgeInsets.only(bottom: 6),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.12), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.12), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -8351,7 +8339,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                color: riskColor.withOpacity(0.1),
+                color: riskColor.withValues(alpha: 0.1),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -8392,7 +8380,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(4)),
             child: Text(value,
                 style: GoogleFonts.inter(
@@ -8708,9 +8696,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.03),
+        color: color.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.1)),
+        border: Border.all(color: color.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -8737,7 +8725,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6)),
             child: Text("Tendencia: $trend",
                 maxLines: 1,
@@ -8828,7 +8816,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                    color: color.withOpacity(0.1), shape: BoxShape.circle),
+                    color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
                 child: Icon(icon, color: color, size: 20)),
             const SizedBox(width: 12),
             Column(
@@ -8876,9 +8864,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: color.withOpacity(0.02),
+            color: color.withValues(alpha: 0.02),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withOpacity(0.1))),
+            border: Border.all(color: color.withValues(alpha: 0.1))),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -8991,13 +8979,13 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       double cap(double val) => val.clamp(minY, maxY);
       bands = [
         HorizontalRangeAnnotation(
-            y1: cap(-3), y2: cap(-2), color: Colors.red.withOpacity(0.05)),
+            y1: cap(-3), y2: cap(-2), color: Colors.red.withValues(alpha: 0.05)),
         HorizontalRangeAnnotation(
-            y1: cap(-2), y2: cap(1), color: Colors.green.withOpacity(0.05)),
+            y1: cap(-2), y2: cap(1), color: Colors.green.withValues(alpha: 0.05)),
         HorizontalRangeAnnotation(
-            y1: cap(1), y2: cap(2), color: Colors.orange.withOpacity(0.05)),
+            y1: cap(1), y2: cap(2), color: Colors.orange.withValues(alpha: 0.05)),
         HorizontalRangeAnnotation(
-            y1: cap(2), y2: cap(3), color: Colors.red.withOpacity(0.05)),
+            y1: cap(2), y2: cap(3), color: Colors.red.withValues(alpha: 0.05)),
       ];
       bands.removeWhere((b) => b.y1 >= b.y2); // Remove empty bands
     }
@@ -9016,7 +9004,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             color: color,
             barWidth: 2.2,
             belowBarData:
-                BarAreaData(show: true, color: color.withOpacity(0.05)),
+                BarAreaData(show: true, color: color.withValues(alpha: 0.05)),
             dotData: const FlDotData(show: true),
           ),
         ],
@@ -9025,7 +9013,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
           handleBuiltInTouches: true,
           getTouchedSpotIndicator: (barData, spotIndexes) => spotIndexes
               .map((i) => TouchedSpotIndicatorData(
-                    FlLine(color: color.withOpacity(0.16), strokeWidth: 1.4),
+                    FlLine(color: color.withValues(alpha: 0.16), strokeWidth: 1.4),
                     FlDotData(show: true, getDotPainter: _getSmallDot),
                   ))
               .toList(),
@@ -9277,7 +9265,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     barRods: [
                       BarChartRodData(
                         toY: delta,
-                        color: Colors.blue.withOpacity(0.6),
+                        color: Colors.blue.withValues(alpha: 0.6),
                         width: 14,
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(4)),
@@ -9565,8 +9553,8 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
       final y = (c['nivel_fatiga'] ?? 10).toDouble();
       final size = 6 + ((c['articulaciones_inflamadas'] ?? 0).toDouble() * 3);
       final color = c['en_brote'] == true
-          ? Colors.red.withOpacity(0.75)
-          : Colors.green.withOpacity(0.65);
+          ? Colors.red.withValues(alpha: 0.75)
+          : Colors.green.withValues(alpha: 0.65);
       spots.add(
         ScatterSpot(
           x,
@@ -9618,9 +9606,9 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                           drawHorizontalLine: true,
                           drawVerticalLine: true,
                           getDrawingHorizontalLine: (v) =>
-                              FlLine(color: Colors.grey.withOpacity(0.05)),
+                              FlLine(color: Colors.grey.withValues(alpha: 0.05)),
                           getDrawingVerticalLine: (v) =>
-                              FlLine(color: Colors.grey.withOpacity(0.05))),
+                              FlLine(color: Colors.grey.withValues(alpha: 0.05))),
                       borderData: FlBorderData(
                           show: true,
                           border: Border.all(color: const Color(0xFFF1F5F9))),
@@ -9808,7 +9796,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     barWidth: 3,
                     dotData: const FlDotData(show: true),
                     belowBarData: BarAreaData(
-                        show: true, color: lineColor.withOpacity(0.05)),
+                        show: true, color: lineColor.withValues(alpha: 0.05)),
                   ),
                 ],
                 titlesData: FlTitlesData(
@@ -10316,7 +10304,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.blueGrey.withOpacity(0.05),
+                color: Colors.blueGrey.withValues(alpha: 0.05),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               )
@@ -10720,7 +10708,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                   onSelected: (selected) {
                     if (selected) onChanged(val);
                   },
-                  selectedColor: color.withOpacity(0.08),
+                  selectedColor: color.withValues(alpha: 0.08),
                   backgroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -11626,7 +11614,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withOpacity(0.05), blurRadius: 10)
+                          color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
                     ]),
                 child: ListView.separated(
                     shrinkWrap: true,
@@ -11707,7 +11695,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                     color: sel
-                        ? AppTema.verdeSalud.withOpacity(0.3)
+                        ? AppTema.verdeSalud.withValues(alpha: 0.3)
                         : const Color(0xFFE2E8F0)),
               ),
               child: ExpansionTile(
@@ -11834,7 +11822,7 @@ class _RegistroMensualPageState extends ConsumerState<RegistroMensualPage>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                        color: AppTema.verdeSalud.withOpacity(0.1),
+                        color: AppTema.verdeSalud.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       "Fecha agendada: ",

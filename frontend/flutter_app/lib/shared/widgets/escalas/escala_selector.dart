@@ -69,7 +69,7 @@ class EscalaSelector extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withOpacity(0.1),
+                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(titleIcon, color: const Color(0xFF10B981), size: 20),
@@ -91,7 +91,7 @@ class EscalaSelector extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: colorFondoActivo.withOpacity(0.1),
+                      color: colorFondoActivo.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -264,8 +264,9 @@ class EscalaSelector extends StatelessWidget {
 
   BorderRadius _getBorderRadius(int i, int count) {
     if (i == 0) return const BorderRadius.horizontal(left: Radius.circular(12));
-    if (i == count - 1)
+    if (i == count - 1) {
       return const BorderRadius.horizontal(right: Radius.circular(12));
+    }
     return BorderRadius.zero;
   }
 }

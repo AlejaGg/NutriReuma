@@ -99,7 +99,7 @@ class _MisPacientesPageState extends ConsumerState<MisPacientesPage> {
                           children: [
                             Icon(Icons.person_off_rounded,
                                 size: 80,
-                                color: colorScheme.outline.withOpacity(0.1)),
+                                color: colorScheme.outline.withValues(alpha: 0.1)),
                             const SizedBox(height: 20),
                             Text(
                               "No tienes pacientes asignados",
@@ -131,7 +131,7 @@ class _MisPacientesPageState extends ConsumerState<MisPacientesPage> {
                           },
                         ),
                       );
-                    }).toList(),
+                    }),
                   const SizedBox(height: 40),
                 ],
               ),
@@ -213,7 +213,7 @@ class _PatientCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -242,13 +242,13 @@ class _PatientCard extends StatelessWidget {
                           end: Alignment.bottomRight,
                           colors: [
                             colorScheme.primary,
-                            colorScheme.primary.withOpacity(0.8)
+                            colorScheme.primary.withValues(alpha: 0.8)
                           ],
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: colorScheme.primary.withOpacity(0.2),
+                            color: colorScheme.primary.withValues(alpha: 0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           )
@@ -306,7 +306,7 @@ class _PatientCard extends StatelessWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          Icon(Icons.medical_services_outlined,
+                          const Icon(Icons.medical_services_outlined,
                               size: 18, color: AppTema.azulPrincipal),
                           const SizedBox(width: 8),
                           Expanded(
@@ -327,13 +327,13 @@ class _PatientCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppTema.verdeSalud.withOpacity(0.08),
+                        color: AppTema.verdeSalud.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.arrow_forward_rounded,
+                          Icon(Icons.arrow_forward_rounded,
                               color: AppTema.verdeSalud, size: 16),
                         ],
                       ),

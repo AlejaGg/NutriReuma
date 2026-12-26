@@ -200,7 +200,9 @@ bool _isRecoveryLaunch(SupabaseClient client, Session? session) {
   if (initialUri.fragment.isNotEmpty) {
     try {
       params.addAll(Uri.splitQueryString(initialUri.fragment));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint("Error parseando fragment de initialLink: $e");
+    }
   }
   final type = (params['type'] ?? '').trim().toLowerCase();
   final hasCode = params.containsKey('code');
@@ -228,7 +230,9 @@ Future<bool> _handleMobileDeepLink(SupabaseClient client, Uri uri) async {
   if (uri.fragment.isNotEmpty) {
     try {
       params.addAll(Uri.splitQueryString(uri.fragment));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint("Error parseando fragment de deep link: $e");
+    }
   }
 
   final code = (params['code'] ?? '').trim();
@@ -258,7 +262,9 @@ Future<bool> _handleMobileDeepLink(SupabaseClient client, Uri uri) async {
         tokenHash: tokenHash,
       );
       return true;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint("Error verificando OTP de deep link: $e");
+    }
   }
 
   // ── Flujo implicit legacy (access_token + refresh_token en el fragment) ──
@@ -266,7 +272,9 @@ Future<bool> _handleMobileDeepLink(SupabaseClient client, Uri uri) async {
     try {
       await client.auth.setSession(refreshToken);
       return isRecoveryType;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint("Error restaurando sesión legacy desde deep link: $e");
+    }
   }
 
   return false;

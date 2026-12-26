@@ -19,6 +19,7 @@ class RepositorioBasePostgres:
     def ejecutar_comando(self, sql: str, params: tuple = ()) -> Any:
         with db_cursor() as cur:
             cur.execute(sql, params)
-            if "returning" in sql.lower():
-                return cur.fetchone()[0]
+            if cur.description is not None:
+                row = cur.fetchone()
+                return row[0] if row is not None else None
             return None

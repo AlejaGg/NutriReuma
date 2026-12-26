@@ -31,7 +31,7 @@ class NutriAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radio,
-      backgroundColor: colorFondo ?? AppTema.azulPrincipal.withOpacity(0.1),
+      backgroundColor: colorFondo ?? AppTema.azulPrincipal.withValues(alpha: 0.1),
       child: Text(
         _obtenerIniciales(nombreCompleto),
         style: GoogleFonts.montserrat(

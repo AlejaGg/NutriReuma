@@ -609,6 +609,7 @@ class _PlanManualPageState extends ConsumerState<PlanManualPage> {
     final searchCtrl = TextEditingController();
     String searchQuery = "";
 
+    if (!mounted) return;
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -855,7 +856,9 @@ class _PlanManualPageState extends ConsumerState<PlanManualPage> {
   Future<void> _abrirRecomendadorIngredientes() async {
     if (_selectedPatient == null ||
         _isLoadingRecomendaciones ||
-        _recomendadorAbierto) return;
+        _recomendadorAbierto) {
+      return;
+    }
     setState(() => _isLoadingRecomendaciones = true);
     try {
       await _modalRecomendacionesNutri(_selectedPatient!["id"].toString());
@@ -995,6 +998,7 @@ class _PlanManualPageState extends ConsumerState<PlanManualPage> {
     final edadLabel = _formatEdad(paciente["fecha_nacimiento"]?.toString());
     final imcCalculado = (ultimoControl["imc_calculado"] ?? "No calculado").toString();
 
+    if (!mounted) return;
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -3005,7 +3009,7 @@ class _PlanManualPageState extends ConsumerState<PlanManualPage> {
                             ),
                           ),
                         );
-                      }).toList(),
+                      }),
                       const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -4446,7 +4450,7 @@ class _RecipePickerState extends ConsumerState<_RecipePicker> {
                   "total_recetas":
                       conteosPorTipo[(t["id"] as num?)?.toInt()] ?? 0,
                 })
-            .toList(),
+            ,
       ];
 
       _cachePorTipo

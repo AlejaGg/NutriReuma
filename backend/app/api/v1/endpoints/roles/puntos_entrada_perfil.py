@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, Response, HTTPException
 from pydantic import BaseModel
 from app.core.security import UserContext
@@ -7,6 +8,14 @@ from app.aplicacion.clinica.gestionar_perfil_usuario import CasoUsoObtenerPerfil
 from app.domain.modelos.usuario import PerfilUsuario
 
 router = APIRouter(prefix="/perfil", tags=["Perfil"])
+
+
+class UpdateMyProfileRequest(BaseModel):
+    """Campos permitidos para que un usuario actualice su propio perfil (sin privilegios ni roles)."""
+    nombre_completo: Optional[str] = None
+    cedula: Optional[str] = None
+    telefono: Optional[str] = None
+    direccion: Optional[str] = None
 
 @router.get("/mi-perfil", response_model=PerfilUsuario)
 def obtener_mi_perfil(
@@ -27,15 +36,18 @@ def obtener_mi_perfil(
 
 @router.put("/mi-perfil")
 def actualizar_mi_perfil(
-    datos: dict,
+    datos: UpdateMyProfileRequest,
     usuario_actual: UserContext = Depends(get_current_user),
     caso_uso: CasoUsoObtenerPerfilUsuario = Depends(obtener_caso_uso_obtener_perfil)
 ):
     """
-    Actualiza los datos del perfil del usuario autenticado.
+    Actualiza únicamente los datos personales permitidos del usuario autenticado.
     """
     try:
-        exito = caso_uso.actualizar(usuario_actual.user_id, datos)
+        exito = caso_uso.actualizar(
+            usuario_actual.user_id,
+            datos.model_dump(exclude_none=True),
+        )
         if not exito:
             raise HTTPException(status_code=400, detail="No se pudo actualizar el perfil.")
         return {"success": exito}
@@ -101,15 +113,12 @@ def cambiar_rol_activo(
         else:
             rol_codigo = "tutor"
             
-    # 4. Actualizar Supabase Auth Metadata para el usuario
+    # 4. Actualizar Supabase Auth app_metadata (no mutar user_metadata para roles)
     admin_client = get_supabase_admin_client()
     try:
         admin_client.auth.admin.update_user_by_id(
             auth_user_id,
             {
-                "user_metadata": {
-                    "role": rol_codigo
-                },
                 "app_metadata": {
                     "role": rol_codigo
                 }

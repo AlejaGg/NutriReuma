@@ -167,9 +167,10 @@ class _SelectorIngredienteDialogState
   }
 
   Widget _buildListaResultados() {
-    if (_buscando)
+    if (_buscando) {
       return const Center(
           child: NutriLoading(mensaje: 'Consultando catálogo...'));
+    }
     if (_resultados.isEmpty) {
       return Center(
         child: Column(
@@ -229,7 +230,7 @@ class _SelectorIngredienteDialogState
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppTema.pastelCeleste.withOpacity(0.3),
+              color: AppTema.pastelCeleste.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppTema.pastelCeleste),
             ),

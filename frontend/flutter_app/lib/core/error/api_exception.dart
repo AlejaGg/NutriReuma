@@ -28,6 +28,6 @@ class UnauthorizedException extends ApiException {
 
 class ValidationException extends ApiException {
   final Map<String, dynamic>? errors;
-  ValidationException(String message, {this.errors})
-      : super(message, statusCode: 422);
+  ValidationException(super.message, {this.errors})
+      : super(statusCode: 422);
 }

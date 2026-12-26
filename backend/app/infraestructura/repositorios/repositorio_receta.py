@@ -572,8 +572,8 @@ class RepositorioRecetaPostgres(IRepositorioReceta):
 
     def obtener_recetas_seguras_bulk(self, id_paciente: str, limite: int = 1000) -> List[dict]:
         """
-        VersiÃ³n de alto rendimiento para generaciÃ³n de planes masivos.
-        Utiliza la funciÃ³n SQL optimizada en Supabase.
+        Versión de alto rendimiento para generación de planes masivos.
+        Utiliza la función SQL optimizada en Supabase.
         """
         with db_cursor() as cur:
             cur.execute(

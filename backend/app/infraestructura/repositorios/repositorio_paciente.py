@@ -111,7 +111,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             if str(i).strip()
         }
 
-        cur.execute("select id from usuarios.rol where lower(nombre) in ('medico', 'mÃ©dico') limit 1")
+        cur.execute("select id from usuarios.rol where lower(nombre) in ('medico', 'médico') limit 1")
         rol_row = cur.fetchone()
         id_rol_medico = rol_row[0] if rol_row else 2
 
@@ -126,7 +126,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                 (id_paciente, id_rol_medico),
             )
 
-        motivo = "Recomendado por mÃ©dico en registro integral"
+        motivo = "Recomendado por médico en registro integral"
         for id_ingrediente in sorted(ids):
             cur.execute(
                 """
@@ -277,12 +277,12 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             row = cur.fetchone()
             if not row: return None
             
-            # 1. DiagnÃ³sticos permanentes (PatologÃ­as)
+            # 1. Diagnósticos permanentes (Patologías)
             cur.execute("select id_condicion from clinico.diagnostico_paciente where id_paciente = %s and esta_activo = true", (id_paciente,))
             condiciones = [r[0] for r in cur.fetchall()]
             
-            # 2. Condiciones de controles clÃ­nicos (Nutricionales, Talla, Temporales)
-            # Buscamos el Ãºltimo control y sus condiciones activas
+            # 2. Condiciones de controles clínicos (Nutricionales, Talla, Temporales)
+            # Buscamos el último control y sus condiciones activas
             cur.execute("""
                 select cca.id_condicion 
                 from clinico.control_condicion_activa cca
@@ -477,7 +477,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                     paciente_existente = cur.fetchone()
                     if paciente_existente:
                         raise ValueError(
-                            f"__PACIENTE_CEDULA_DUP__La cÃ©dula {cedula_paciente} ya estÃ¡ registrada para otro paciente."
+                            f"__PACIENTE_CEDULA_DUP__La cédula {cedula_paciente} ya está registrada para otro paciente."
                         )
                 cur.execute("""
                     insert into usuarios.paciente (nombre_completo, fecha_nacimiento, id_sexo, id_canton, id_parroquia, cedula, activo) 
@@ -495,7 +495,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         activo = true
                 """, (tutor_id, paciente_id, tutor.get("id_parentesco")))
                 
-                # 4. EvaluaciÃ³n OMS
+                # 4. Evaluación OMS
                 fecha_nac = date.fromisoformat(paciente["fecha_nacimiento"])
                 peso = float(salud.get("peso_kg") or 0)
                 talla_cm = float(salud.get("talla_cm") or 0)
@@ -547,7 +547,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                     if c_id and c_id > 0:
                         cur.execute("insert into clinico.control_condicion_activa (id_control, id_condicion, fecha_inicio, esta_activa) values (%s, %s, now(), true)", (control_id, c_id))
 
-                # 7. DiagnÃ³stico Base
+                # 7. Diagnóstico Base
                 if salud.get("id_patologia_base"):
                     cur.execute("insert into clinico.diagnostico_paciente (id_paciente, id_condicion, fecha_diagnostico, es_cronico, esta_activo, observaciones) values (%s, %s, now(), true, true, %s)", (paciente_id, salud["id_patologia_base"], salud.get("observaciones")))
                 
@@ -593,7 +593,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                 cur.execute("ROLLBACK")
                 if auth_user_id:
                     try: delete_auth_user(auth_user_id)
-                    except: pass
+                    except Exception: pass
                 logging.error(f"Error en registrar_paciente_integral: {str(e)}", exc_info=True)
                 raise Exception(f"Fallo en el registro integral: {str(e)}")
 
@@ -628,7 +628,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         s = str(val).strip()
                         if not s: return default
                         return int(s)
-                    except:
+                    except Exception:
                         return default
 
                 def safe_float(val, default=0.0):
@@ -637,7 +637,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         s = str(val).strip()
                         if not s: return default
                         return float(s)
-                    except:
+                    except Exception:
                         return default
 
                 peso_val = safe_float(datos.get("peso_kg"))
@@ -692,7 +692,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         try:
                             if x is not None:
                                 subs.add(int(x))
-                        except:
+                        except Exception:
                             pass
                     self._guardar_restricciones_alimentarias(cur, str(id_paciente), restricciones)
                     
@@ -704,7 +704,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         try:
                             if x is not None:
                                 ingredientes_raw.add(int(x))
-                        except:
+                        except Exception:
                             pass
                     ingredientes_finales = self._filtrar_ingredientes_no_redundantes(
                         cur,
@@ -745,7 +745,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         s = str(val).strip()
                         if not s: return default
                         return int(s)
-                    except:
+                    except Exception:
                         return default
 
                 def safe_float(val, default=0.0):
@@ -754,7 +754,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                         s = str(val).strip()
                         if not s: return default
                         return float(s)
-                    except:
+                    except Exception:
                         return default
 
                 peso_val = safe_float(datos.get("peso_kg"))
@@ -816,7 +816,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                 return value
             if value is None:
                 return False
-            return str(value).strip().lower() in {"true", "1", "t", "yes", "si", "sÃ­"}
+            return str(value).strip().lower() in {"true", "1", "t", "yes", "si", "sí"}
 
         fecha_inicio_dt = _parse_date(fecha_inicio)
         fecha_fin_dt = _parse_date(fecha_fin)
@@ -829,7 +829,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                     p.nombre_completo::text,
                     p.fecha_nacimiento::text,
                     p.id_sexo,
-                    coalesce(dp.condicion_nombre, 'Sin diagnÃ³stico')::text as diagnostico_principal
+                    coalesce(dp.condicion_nombre, 'Sin diagnóstico')::text as diagnostico_principal
                 from usuarios.paciente p
                 left join lateral (
                     select c.nombre::text as condicion_nombre
@@ -1038,21 +1038,21 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             prev = controles[-2] if len(controles) > 1 else None
             note_parts = []
             if bool(ult.get("en_brote")):
-                note_parts.append("El Ãºltimo control muestra brote activo.")
+                note_parts.append("El último control muestra brote activo.")
             elif int(ult.get("puntos_dolor") or 0) <= 2 and int(ult.get("nivel_fatiga") or 10) >= 7:
-                note_parts.append("El Ãºltimo control muestra remisiÃ³n clÃ­nica.")
+                note_parts.append("El último control muestra remisión clínica.")
             else:
-                note_parts.append("El Ãºltimo control requiere seguimiento clÃ­nico.")
+                note_parts.append("El último control requiere seguimiento clínico.")
 
             if prev:
                 if (int(ult.get("puntos_dolor") or 0) > int(prev.get("puntos_dolor") or 0)) or (int(ult.get("escala_inflamacion") or 0) > int(prev.get("escala_inflamacion") or 0)):
-                    note_parts.append("Hay aumento de actividad clÃ­nica frente al control anterior.")
+                    note_parts.append("Hay aumento de actividad clínica frente al control anterior.")
                 if float((ult.get("prediagnostico") or {}).get("z_score_bmi") or 0) and abs(float((ult.get("prediagnostico") or {}).get("z_score_bmi") or 0)) > 2:
                     note_parts.append("Existe alerta nutricional por z-score fuera de rango.")
 
             insight = " ".join(note_parts)
         else:
-            insight = "No hay controles suficientes para generar una interpretaciÃ³n clÃ­nica."
+            insight = "No hay controles suficientes para generar una interpretación clínica."
 
         return {
             "paciente": {
@@ -1299,7 +1299,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                                 activo = true
                         """, (tutor_id, id_paciente, tutor.get("id_parentesco")))
 
-                # 3. DiagnÃ³stico Base
+                # 3. Diagnóstico Base
                 if salud.get("id_patologia_base"):
                     cur.execute("update clinico.diagnostico_paciente set esta_activo = false where id_paciente = %s", (id_paciente,))
                     cur.execute("""
@@ -1347,7 +1347,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             except Exception as e:
                 cur.execute("ROLLBACK")
                 logging.error(f"Error en actualizar_paciente_integral: {str(e)}", exc_info=True)
-                raise Exception(f"Fallo en la actualizaciÃ³n integral: {str(e)}")
+                raise Exception(f"Fallo en la actualización integral: {str(e)}")
 
     def eliminar_paciente_integral(self, id_paciente: str) -> dict:
         from app.core.auth_onboarding import delete_auth_user
@@ -1533,8 +1533,8 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
 
     def obtener_perfil_reducido_planificacion(self, id_paciente: str) -> dict:
         """
-        VersiÃ³n optimizada de consulta de perfil para el sidebar de planificaciÃ³n.
-        Evita historial de controles masivo y otros datos no crÃ­ticos.
+        Versión optimizada de consulta de perfil para el sidebar de planificación.
+        Evita historial de controles masivo y otros datos no críticos.
         """
         with db_cursor() as cur:
             # 1. Datos del Paciente y Tutor
@@ -1566,7 +1566,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
                 "email": data["tutor_email"]
             }
 
-            # 2. DiagnÃ³stico Principal
+            # 2. Diagnóstico Principal
             cur.execute("""
                 select c.nombre::text as condicion_nombre 
                 from clinico.diagnostico_paciente dp 
@@ -1578,7 +1578,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             diag_row = cur.fetchone()
             diagnostico = {"condicion_nombre": diag_row[0]} if diag_row else {}
 
-            # 3. Ãšltimo Control (Resumen)
+            # 3. Último Control (Resumen)
             cur.execute("""
                 select id::text, fecha_control::text, peso_kg, talla_cm, estado_nutricional::text, 
                        id_condicion_nutricional_resultado, escala_inflamacion, en_brote, fecha_proxima_cita::text,
@@ -1697,7 +1697,7 @@ class RepositorioPacientePostgres(IRepositorioPaciente):
             ultimo_control = historial_controles[-1] if historial_controles else {}
             estado_control_mensual = self._construir_estado_control_mensual(historial_controles)
             
-            # TambiÃ©n traer alergias para el expediente mensual
+            # También traer alergias para el expediente mensual
             cur.execute("""
                 select s.id, s.nombre::text
                 from clinico.alergia_paciente_subgrupo ap

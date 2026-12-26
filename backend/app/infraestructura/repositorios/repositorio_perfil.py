@@ -81,9 +81,62 @@ class RepositorioPerfilPostgres(RepositorioBasePostgres, IRepositorioPerfil):
             institucion_titulo=datos.get("institucion_titulo")
         )
 
+    CATALOGOS_PERMITIDOS: Dict[str, set[str]] = {
+        "usuarios": {
+            "rol",
+            "parentesco",
+            "catalogo_sexo",
+            "canton",
+            "parroquia",
+            "catalogo_canton",
+            "catalogo_parroquia",
+        },
+        "nutricion": {
+            "ingrediente",
+            "grupo_alimentario",
+            "subgrupo_alimentario",
+            "etiqueta_nutricional",
+            "momento_comida",
+            "tipo_plato",
+            "catalogo_tipo_plato",
+            "catalogo_unidad_medida",
+            "catalogo_etiqueta",
+            "condiciones_clinicas",
+        },
+        "clinico": {
+            "catalogo_restriccion_alimentaria",
+        },
+        "heuristico": {
+            "condicion",
+            "catalogo_accion",
+            "catalogo_objetivo_regla",
+            "catalogo_tipo_condicion",
+            "catalogo_prioridad",
+        },
+        "interaccion": {
+            "catalogo_estado_plan",
+            "catalogo_tipo_plan",
+            "catalogo_origen_plan",
+            "catalogo_estado_consumo",
+            "catalogo_motivo_rechazo",
+        },
+    }
+
+    @classmethod
+    def _validar_catalogo_permitido(cls, esquema: str, tabla: str) -> None:
+        tablas = cls.CATALOGOS_PERMITIDOS.get(esquema)
+        if not tablas:
+            raise ValueError(f"Esquema '{esquema}' no permitido")
+        if tabla not in tablas:
+            raise ValueError(f"Tabla '{esquema}.{tabla}' no permitida como catálogo")
+
     def actualizar_datos_perfil(self, auth_id: str, datos: dict) -> bool:
-        """Actualiza los datos del perfil filtrando por auth_id."""
-        return self.actualizar_usuario(auth_id, datos)
+        """Actualiza únicamente campos personales permitidos del perfil propio (sin roles ni estado)."""
+        campos_perfil_propio = {"nombre_completo", "cedula", "telefono", "direccion"}
+        datos_seguros = {k: v for k, v in (datos or {}).items() if k in campos_perfil_propio}
+        if not datos_seguros:
+            return False
+        return self.actualizar_usuario(auth_id, datos_seguros)
 
     def buscar_tutor_por_cedula(self, cedula: str) -> Optional[dict]:
         # Limpiamos la cédula de espacios para la búsqueda robusta en Python
@@ -432,7 +485,7 @@ class RepositorioPerfilPostgres(RepositorioBasePostgres, IRepositorioPerfil):
         with db_cursor() as cur:
             if items:
                 columnas = ", ".join([f"{k} = %s" for k in items.keys()])
-                sql = f"update usuarios.usuario set {columnas}, updated_at = now() where id = %s or auth_user_id::text = %s"
+                sql = f"update usuarios.usuario set {columnas}, updated_at = now() where id::text = %s or auth_user_id::text = %s"
                 cur.execute(sql, list(items.values()) + [user_id, user_id])
                 exito = cur.rowcount > 0
                 
@@ -563,9 +616,7 @@ class RepositorioPerfilPostgres(RepositorioBasePostgres, IRepositorioPerfil):
         q: str = None, include_total: bool = False
     ) -> dict:
         """Versión paginada avanzada con soporte de filtros por indicador y búsqueda."""
-        esquemas_permitidos = {"usuarios", "nutricion", "clinico", "seguridad", "heuristico"}
-        if esquema not in esquemas_permitidos:
-            raise ValueError(f"Esquema {esquema} no permitido")
+        self._validar_catalogo_permitido(esquema, tabla)
 
         where_clauses = []
         params = []
@@ -626,8 +677,7 @@ class RepositorioPerfilPostgres(RepositorioBasePostgres, IRepositorioPerfil):
             return {"items": items, "total": total}
 
     def obtener_catalogo(self, esquema: str, tabla: str, filtro_tipos: List[int] = None) -> List[dict]:
-        esquemas_permitidos = {"usuarios", "nutricion", "clinico", "seguridad", "heuristico"}
-        if esquema not in esquemas_permitidos: raise ValueError(f"Esquema {esquema} no permitido")
+        self._validar_catalogo_permitido(esquema, tabla)
         
         # Especial para tabla condicion: asegurar que el frontend reciba el nombre de campo que espera
         if esquema == "heuristico" and tabla == "condicion":

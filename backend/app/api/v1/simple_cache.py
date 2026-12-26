@@ -4,6 +4,16 @@ import functools
 
 _lock = threading.Lock()
 _cache = {}
+_MAX_CACHE_ENTRIES = 256
+
+
+def _prune_expired(now: float) -> None:
+    expired = [k for k, (_, exp) in _cache.items() if exp <= now]
+    for k in expired:
+        _cache.pop(k, None)
+    if len(_cache) >= _MAX_CACHE_ENTRIES:
+        oldest_key = min(_cache, key=lambda k: _cache[k][1])
+        _cache.pop(oldest_key, None)
 
 
 def _make_key(func, args, kwargs):
@@ -37,6 +47,7 @@ def cached(ttl: int = 10):
                     return entry[0]
             result = func(*args, **kwargs)
             with _lock:
+                _prune_expired(now)
                 _cache[key] = (result, now + ttl)
             return result
         return wrapper

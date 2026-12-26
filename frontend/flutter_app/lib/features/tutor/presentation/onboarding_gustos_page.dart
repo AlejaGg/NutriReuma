@@ -134,10 +134,11 @@ class _OnboardingGustosPageState extends ConsumerState<OnboardingGustosPage> {
                           return GestureDetector(
                             onTap: () {
                               setState(() {
-                                if (isSelected)
+                                if (isSelected) {
                                   _seleccionados.remove(id);
-                                else
+                                } else {
                                   _seleccionados.add(id);
+                                }
                               });
                             },
                             child: AnimatedContainer(
@@ -161,12 +162,12 @@ class _OnboardingGustosPageState extends ConsumerState<OnboardingGustosPage> {
                                   if (isSelected)
                                     BoxShadow(
                                         color: colorScheme.primary
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                         blurRadius: 12,
                                         offset: const Offset(0, 6))
                                   else
                                     BoxShadow(
-                                        color: Colors.black.withOpacity(0.02),
+                                        color: Colors.black.withValues(alpha: 0.02),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2)),
                                 ],

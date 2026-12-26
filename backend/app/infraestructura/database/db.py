@@ -70,17 +70,21 @@ def close_pool():
 def db_cursor():
     pool = get_pool()
     max_retries = 3
-    retry_count = 0
+    conn = None
 
-    while retry_count < max_retries:
+    for retry_count in range(1, max_retries + 1):
         try:
-            with pool.connection() as conn:
-                with conn.cursor() as cur:
-                    yield cur
-                    return
+            conn = pool.getconn()
+            break
         except OperationalError as exc:
-            retry_count += 1
-            logger.warning("Reintento de conexion %s/%s", retry_count, max_retries)
+            logger.warning("Reintento de conexion %s/%s: %s", retry_count, max_retries, exc)
             if retry_count >= max_retries:
-                raise exc
+                raise
             time.sleep(1)
+
+    try:
+        with conn.cursor() as cur:
+            yield cur
+    finally:
+        if conn is not None:
+            pool.putconn(conn)

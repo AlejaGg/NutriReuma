@@ -346,8 +346,9 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loadingCatalogos)
+    if (_loadingCatalogos) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -628,7 +629,7 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
           divisions: 10,
           onChanged: onC,
           activeColor: col,
-          inactiveColor: col.withOpacity(0.1)),
+          inactiveColor: col.withValues(alpha: 0.1)),
     ]);
   }
 
@@ -672,7 +673,9 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
                         .where((s) {
                           final id = s['id'] as int;
                           if (_esIntoleranteLactosa &&
-                              _subgruposLactosa.contains(id)) return false;
+                              _subgruposLactosa.contains(id)) {
+                            return false;
+                          }
                           return true;
                         })
                         .map((s) => CheckboxListTile(
@@ -719,11 +722,13 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
                       final idSub =
                           (e['id_subgrupo_alimentario'] as num?)?.toInt();
                       final subBloqueados = <int>{};
-                      if (_esIntoleranteLactosa)
+                      if (_esIntoleranteLactosa) {
                         subBloqueados.addAll(_subgruposLactosa);
+                      }
                       subBloqueados.addAll(_selectedSubgrupos);
-                      if (idSub != null && subBloqueados.contains(idSub))
+                      if (idSub != null && subBloqueados.contains(idSub)) {
                         return false;
+                      }
 
                       if (q.isEmpty) return true;
                       final name = (e['nombre'] ?? "").toString().toLowerCase();
@@ -798,7 +803,7 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
                                 border: Border.all(color: Colors.grey.shade300),
                                 boxShadow: [
                                   BoxShadow(
-                                      color: Colors.black.withOpacity(0.05),
+                                      color: Colors.black.withValues(alpha: 0.05),
                                       blurRadius: 5)
                                 ]),
                             child: ListView.separated(
@@ -1150,7 +1155,7 @@ class _RegistrarPacientePageState extends ConsumerState<RegistrarPacientePage> {
               Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                      color: color.withOpacity(0.1), shape: BoxShape.circle),
+                      color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
                   child: Icon(icon, color: color, size: 20)),
               const SizedBox(width: 16),
               Text(title,

@@ -1,4 +1,5 @@
 from typing import Any, List, Optional
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from app.api.deps import require_roles, UserContext
@@ -6,9 +7,9 @@ from app.api.v1.dependencias import obtener_caso_uso_gestionar_usuarios, obtener
 from app.aplicacion.clinica.gestionar_usuarios import CasoUsoGestionarUsuarios
 from app.aplicacion.clinica.gestionar_catalogos import CasoUsoGestionarCatalogos
 from app.infraestructura.repositorios.repositorio_perfil import RepositorioPerfilPostgres
-from app.api.v1.simple_cache import cached
 
 router = APIRouter(tags=["Administrador"])
+logger = logging.getLogger(__name__)
 
 class RoleAsignadoInput(BaseModel):
     id_rol: int
@@ -38,7 +39,6 @@ class UpdateUserRequest(BaseModel):
     direccion: Optional[str] = None
 
 @router.get("/usuarios")
-@cached(ttl=15)
 def listar_usuarios(
     q: Optional[str] = Query(default=None),
     rol_ids: Optional[List[int]] = Query(default=None),
@@ -88,8 +88,8 @@ def _es_mismo_usuario(user_id: str, admin: UserContext) -> bool:
                 return True
             if u_email and admin.email and u_email.lower().strip() == admin.email.lower().strip():
                 return True
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Error verificando identidad de admin en _es_mismo_usuario: %s", exc)
     return False
 
 @router.put("/usuarios/{user_id}")
@@ -109,12 +109,6 @@ def actualizar_usuario(
         exito = repo.actualizar_usuario(user_id, payload.model_dump(exclude_none=True))
         if not exito:
             raise HTTPException(status_code=404, detail="Usuario no encontrado")
-        try:
-            from app.api.v1.simple_cache import _lock, _cache
-            with _lock:
-                _cache.clear()
-        except Exception:
-            pass
         return {"id": user_id, "updated": True}
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
@@ -133,12 +127,6 @@ def eliminar_usuario(
     exito = repo.eliminar_usuario(user_id)
     if not exito:
         raise HTTPException(status_code=404, detail="Usuario no encontrado o no se pudo eliminar")
-    try:
-        from app.api.v1.simple_cache import _lock, _cache
-        with _lock:
-            _cache.clear()
-    except Exception:
-        pass
     return {"id": user_id, "deleted": True}
 
 @router.post("/usuarios/{user_id}/reenviar-invitacion")
@@ -214,7 +202,7 @@ def eliminar_rol_admin(
         cur.execute("DELETE FROM usuarios.rol WHERE id = %s", (rid,))
         return {"success": cur.rowcount > 0}
 
-@router.get("/maintenance/clean-neutro")
+@router.delete("/maintenance/clean-neutro")
 def clean_neutro_action(
     _=Depends(require_roles("admin"))
 ):
@@ -224,7 +212,6 @@ def clean_neutro_action(
         return {"deleted_rows": cur.rowcount, "success": True}
 
 @router.get("/crud/catalog")
-@cached(ttl=30)
 def obtener_catalogo_maestro(
     schema: str = Query(...),
     table: str = Query(...),

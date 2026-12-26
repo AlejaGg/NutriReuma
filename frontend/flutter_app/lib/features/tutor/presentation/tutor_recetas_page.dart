@@ -413,7 +413,7 @@ class _TutorRecetasPageState extends ConsumerState<TutorRecetasPage>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 10,
               offset: const Offset(0, 4))
         ],
@@ -512,12 +512,12 @@ class _TutorRecetasPageState extends ConsumerState<TutorRecetasPage>
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isActive
-              ? AppTema.azulPrincipal.withOpacity(0.1)
+              ? AppTema.azulPrincipal.withValues(alpha: 0.1)
               : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: isActive
-                  ? AppTema.azulPrincipal.withOpacity(0.2)
+                  ? AppTema.azulPrincipal.withValues(alpha: 0.2)
                   : Colors.transparent),
         ),
         child: Row(
@@ -592,7 +592,7 @@ class _TutorRecetasPageState extends ConsumerState<TutorRecetasPage>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: accentColor.withOpacity(0.1),
+                        color: accentColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(headerIcon, color: accentColor, size: 24),
@@ -700,7 +700,7 @@ class _TutorRecetasPageState extends ConsumerState<TutorRecetasPage>
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? accentColor.withOpacity(0.08)
+              ? accentColor.withValues(alpha: 0.08)
               : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
@@ -715,7 +715,7 @@ class _TutorRecetasPageState extends ConsumerState<TutorRecetasPage>
               height: 36,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? accentColor.withOpacity(0.15)
+                    ? accentColor.withValues(alpha: 0.15)
                     : const Color(0xFFE2E8F0),
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -833,7 +833,7 @@ class _RecipeCard extends StatelessWidget {
       height: cardHeight,
       child: Card(
         elevation: 1,
-        shadowColor: Colors.black.withOpacity(0.04),
+        shadowColor: Colors.black.withValues(alpha: 0.04),
         color: const Color(0xFFF8FAFC),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -875,7 +875,7 @@ class _RecipeCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.65),
+                            color: Colors.black.withValues(alpha: 0.65),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(

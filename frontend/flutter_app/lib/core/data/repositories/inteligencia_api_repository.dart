@@ -26,11 +26,6 @@ class InteligenciaApiRepository {
 
   // --- MÉTODOS COMPARTIDOS ---
 
-  Future<Map<String, dynamic>> calcularImc(
-      {required double pesoKg, required double tallaCm}) {
-    return _post("imc-calculo", {"peso_kg": pesoKg, "talla_cm": tallaCm});
-  }
-
   Future<Map<String, dynamic>> diagnosticoOms(
       {required String indicadorCodigo,
       required int idSexo,
@@ -42,23 +37,6 @@ class InteligenciaApiRepository {
       "edad_meses": edadMeses,
       "valor": valor
     });
-  }
-
-  Future<Map<String, dynamic>> reglasEvaluacion(
-      {required List<int> condiciones,
-      List<int> ingredientes = const [],
-      List<int> grupos = const [],
-      List<int> etiquetas = const []}) {
-    return _post("reglas-evaluacion", {
-      "id_condiciones": condiciones,
-      "ingrediente_ids": ingredientes,
-      "grupo_ids": grupos,
-      "etiqueta_ids": etiquetas
-    });
-  }
-
-  Future<Map<String, dynamic>> ingredientesPermitidos(String idPaciente) {
-    return _post("ingredientes-permitidos", {"id_paciente": idPaciente});
   }
 
   Future<Map<String, dynamic>> recetasPermitidas(
@@ -85,15 +63,6 @@ class InteligenciaApiRepository {
       if (momentosIds != null) "momentos_ids": momentosIds,
       "hora_actual": horaStr,
     });
-  }
-
-
-  Future<Map<String, dynamic>> reemplazoEquivalente({required int idIngredienteOriginal, double? cantidadGramos}) {
-    return _post("reemplazo-equivalente", {"id_ingrediente_original": idIngredienteOriginal, "cantidad_gramos": cantidadGramos});
-  }
-
-  Future<Map<String, dynamic>> adherenciaCalculo({required int idPlan}) {
-    return _post("adherencia-calculo", {"id_plan": idPlan});
   }
 
   // --- MÉTODOS DEL NUTRICIONISTA ---

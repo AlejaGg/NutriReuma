@@ -11,6 +11,7 @@ from app.api.v1.endpoints.roles.puntos_entrada_nutricionista_admin import (
 from app.api.v1.endpoints.roles.puntos_entrada_nutricionista import router as router_nutri
 from app.api.v1.endpoints.roles.puntos_entrada_tutor import router as router_tutor
 from app.api.v1.endpoints.roles.puntos_entrada_perfil import router as router_perfil
+from app.api.v1.endpoints.roles.puntos_entrada_crud_nutricion import router as router_crud_nutricion
 from app.api.v1.endpoints.roles.puntos_entrada_compatibilidad import router as router_compat
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ def construir_registro_defecto() -> RegistroRutasApi:
         ("nutricionista", "nutricionista", router_nutri),
         ("tutor", "tutor", router_tutor),
         ("perfil", "public", router_perfil),
+        ("crud_nutricion", "nutricionista", router_crud_nutricion),
         ("compat", "public", router_compat),
     )
 

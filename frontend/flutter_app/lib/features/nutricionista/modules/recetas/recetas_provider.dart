@@ -1,4 +1,3 @@
-import "package:dio/dio.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../core/state/app_providers.dart";
@@ -116,8 +115,8 @@ class RecetasNotifier extends StateNotifier<RecetasState> {
           dio.get("crud/tipos-plato"),
         ]);
         state = state.copyWith(
-          momentosComida: _toRows((catalogs[0] as Response).data),
-          tiposPlato: _toRows((catalogs[1] as Response).data),
+          momentosComida: _toRows((catalogs[0]).data),
+          tiposPlato: _toRows((catalogs[1]).data),
         );
       }
 

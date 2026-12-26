@@ -3,7 +3,6 @@ from typing import Optional
 from pydantic import BaseModel
 from app.api.deps import UserContext, get_current_user
 from app.infraestructura.repositorios.repositorio_perfil import RepositorioPerfilPostgres
-from app.api.v1.simple_cache import cached
 
 router = APIRouter(tags=["Auth"])
 

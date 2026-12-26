@@ -74,7 +74,8 @@ class _TutorOnlyScreenState extends State<_TutorOnlyScreen> {
     setState(() => _loggingOut = true);
     try {
       await Supabase.instance.client.auth.signOut();
-    } catch (_) {
+    } catch (e) {
+      debugPrint("Error cerrando sesión en _TutorOnlyScreen: $e");
     } finally {
       if (mounted) setState(() => _loggingOut = false);
     }

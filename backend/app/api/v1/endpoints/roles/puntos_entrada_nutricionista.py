@@ -182,23 +182,24 @@ def buscar_pacientes_nutri(
 ):
     return caso_uso.buscar(q, limit)
 
-@router.get("/nutricionista/subgrupos/catalogo-simple")
-def list_subgroups_simple_catalog_alt(
-    _=Depends(require_roles("admin", "nutricionista", "medico")),
-):
-    from app.infraestructura.repositorios.repositorio_perfil import RepositorioPerfilPostgres
-    repo = RepositorioPerfilPostgres()
-    return repo.obtener_catalogo("nutricion", "subgrupo_alimentario")
-
 @router.post("/gestion-pacientes/registrar")
 def registrar_paciente_nutri(
     payload: PacienteRegistroCompleto, 
+    user: UserContext = Depends(require_roles("admin", "medico", "nutricionista")),
     caso_uso: CasoUsoGestionarPacientes = Depends(obtener_caso_uso_gestionar_pacientes),
-    _=Depends(require_roles("admin", "medico", "nutricionista"))
 ):
     try:
-        id_p = caso_uso.registrar_nuevo_paciente(payload.model_dump())
-        return {"id": id_p, "success": True}
+        resultado = caso_uso.registrar_nuevo_paciente(
+            payload.model_dump(),
+            id_usuario_creador=user.user_id,
+        )
+        if isinstance(resultado, dict):
+            return {
+                "id": resultado.get("id"),
+                "temp_password": resultado.get("temp_password"),
+                "success": True,
+            }
+        return {"id": resultado, "success": True}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

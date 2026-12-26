@@ -471,7 +471,7 @@ class _AsignacionComidaManualPageState
                         decoration: BoxDecoration(
                           color: const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF16A34A).withOpacity(0.3)),
+                          border: Border.all(color: const Color(0xFF16A34A).withValues(alpha: 0.3)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

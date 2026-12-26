@@ -92,8 +92,8 @@ def _get_user_roles_from_db(user_id: str, email: str | None) -> tuple[str | None
                 assigned_roles = {_normalize_role(str(r)) for r in assigned_raw if r}
                 assigned_roles.discard(None)
                 return active_role, assigned_roles
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Error consultando roles de usuario en BD: %s", exc)
 
     return None, set()
 
@@ -129,8 +129,12 @@ def _is_user_active(user_id: str, email: str | None) -> bool:
                 row = cur.fetchone()
                 if row is not None:
                     return bool(row[0])
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.error("Error verificando estado activo del usuario: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No se pudo verificar el estado de la cuenta",
+        ) from exc
     return True
 
 
@@ -191,21 +195,11 @@ def _verify_token_with_supabase_auth(token: str) -> dict:
             trust_env=False,
         )
     except httpx.HTTPError as exc:
-        try:
-            payload = jwt.get_unverified_claims(token)
-        except JWTError:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Auth provider is unavailable",
-            ) from exc
-
-        app_meta = payload.get("app_metadata") or {}
-        return {
-            "sub": payload.get("sub"),
-            "email": payload.get("email"),
-            "app_metadata": app_meta,
-            "role": app_meta.get("role") or payload.get("role"),
-        }
+        logger.warning("Error de red validando token con Supabase Auth: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Auth provider is unavailable",
+        ) from exc
 
     if response.status_code == status.HTTP_200_OK:
         payload = response.json()
@@ -217,30 +211,19 @@ def _verify_token_with_supabase_auth(token: str) -> dict:
             "role": app_meta.get("role") or payload.get("role"),
         }
 
-    # Si Supabase nos devuelve 429 (Too Many Requests) o 5xx
-    if response.status_code == 429 or response.status_code >= 500:
-        logger.warning(
-            "Supabase Auth devolvió status %s (%s). Verificando claims del token.",
-            response.status_code,
-            response.text,
+    # Fail-closed ante errores 429 o 5xx de Supabase Auth: nunca aceptar claims sin firma verificada.
+    if response.status_code == 429:
+        logger.warning("Supabase Auth devolvió 429 (rate limit)")
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Auth rate limit exceeded",
         )
-        try:
-            payload = jwt.get_unverified_claims(token)
-            exp = float(payload.get("exp", 0))
-            if exp > time.time():
-                app_meta = payload.get("app_metadata") or {}
-                return {
-                    "sub": payload.get("sub"),
-                    "email": payload.get("email"),
-                    "app_metadata": app_meta,
-                    "role": app_meta.get("role") or payload.get("role"),
-                }
-        except Exception:
-            pass
-
-        if response.status_code == 429:
-            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Auth rate limit exceeded")
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Auth provider temporarily unavailable")
+    if response.status_code >= 500:
+        logger.warning("Supabase Auth devolvió status %s", response.status_code)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Auth provider temporarily unavailable",
+        )
 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
@@ -277,10 +260,9 @@ def decode_supabase_token(token: str) -> dict:
 
 
 def build_user_context(claims: dict) -> UserContext:
-    app_meta = claims.get("app_metadata") or {}
-    user_meta = claims.get("user_metadata")
-    if not isinstance(user_meta, dict):
-        user_meta = {}
+    app_meta = claims.get("app_metadata")
+    if not isinstance(app_meta, dict):
+        app_meta = {}
 
     user_id = claims.get("sub")
     email = claims.get("email")
@@ -291,10 +273,10 @@ def build_user_context(claims: dict) -> UserContext:
     if not _is_user_active(user_id, email):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account deactivated")
 
-    # 1. Consultar rol activo y conjunto de roles asignados desde la base de datos
+    # 1. Consultar rol activo y conjunto de roles asignados desde la base de datos (fuente de verdad)
     active_role_db, db_assigned_roles = _get_user_roles_from_db(user_id, email)
 
-    # 2. Extraer rol presente en las declaraciones del token
+    # 2. Extraer rol únicamente de app_metadata / claims firmados (NUNCA de user_metadata editable por el cliente)
     token_role = _normalize_role(
         app_meta.get("role")
         or app_meta.get("rol")
@@ -302,20 +284,18 @@ def build_user_context(claims: dict) -> UserContext:
         or claims.get("role")
         or claims.get("rol")
         or claims.get("id_rol")
-        or user_meta.get("role")
-        or user_meta.get("rol")
-        or user_meta.get("id_rol")
     )
 
-    # Prioridad: rol activo en base de datos si existe, luego el del token, o 'tutor' por defecto
+    # Prioridad: rol activo en base de datos si existe, luego el del token firmado, o 'tutor' por defecto
     role = active_role_db or token_role or "tutor"
 
-    # Conjunto de todos los roles que el usuario tiene asignados
-    all_roles = set(db_assigned_roles)
-    if role:
-        all_roles.add(role)
-    if token_role:
-        all_roles.add(token_role)
+    # Si el usuario existe en BD, confiar solo en los roles asignados en BD.
+    if active_role_db or db_assigned_roles:
+        all_roles = set(db_assigned_roles)
+        if active_role_db:
+            all_roles.add(active_role_db)
+    else:
+        all_roles = {role} if role else set()
 
     return UserContext(user_id=user_id, role=role, email=email, roles=all_roles)
 

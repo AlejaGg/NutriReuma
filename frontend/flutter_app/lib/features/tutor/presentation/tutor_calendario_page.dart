@@ -319,7 +319,7 @@ class _TutorCalendarioPageState extends ConsumerState<TutorCalendarioPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.no_food_outlined,
-              size: 64, color: Colors.grey.withOpacity(0.3)),
+              size: 64, color: Colors.grey.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
           Text(
             "Sin plan para este día",
@@ -397,7 +397,7 @@ class _ExpandableCalendarHeaderDelegate extends SliverPersistentHeaderDelegate {
         ),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 8,
               offset: const Offset(0, 3))
         ],
@@ -580,11 +580,11 @@ class _ExpandableCalendarHeaderDelegate extends SliverPersistentHeaderDelegate {
             textColor = Colors.white;
           } else if (hasPlan) {
             decoration = BoxDecoration(
-                color: planColor!.withOpacity(0.2), shape: BoxShape.circle);
+                color: planColor!.withValues(alpha: 0.2), shape: BoxShape.circle);
             textColor = planColor;
           } else if (isTodayDate) {
             decoration = BoxDecoration(
-                color: colorAcento.withOpacity(0.15), shape: BoxShape.circle);
+                color: colorAcento.withValues(alpha: 0.15), shape: BoxShape.circle);
             textColor = colorAcento;
           } else if (isLeadingTrailing) {
             textColor = const Color(0xFFCBD5E1);
@@ -653,12 +653,12 @@ class _CompactRecipeCard extends StatelessWidget {
 
     return Card(
       elevation: 1,
-      shadowColor: Colors.black.withOpacity(0.03),
+      shadowColor: Colors.black.withValues(alpha: 0.03),
       color: isConsumida ? Colors.grey.shade50 : const Color(0xFFF8FAFC),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: isConsumida
-            ? BorderSide(color: AppTema.verdeSalud.withOpacity(0.5), width: 1.5)
+            ? BorderSide(color: AppTema.verdeSalud.withValues(alpha: 0.5), width: 1.5)
             : const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
       ),
       child: ListTile(

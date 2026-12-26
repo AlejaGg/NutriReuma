@@ -7,7 +7,6 @@ import "package:google_fonts/google_fonts.dart";
 import "package:intl/intl.dart";
 import "package:dio/dio.dart";
 
-import "../../../core/state/app_providers.dart";
 import "../../../core/theme/app_theme.dart";
 import "../../../shared/widgets/layout_components.dart";
 import "../data/repositorio_medico.dart";
@@ -229,9 +228,9 @@ class _ActualizarPacientePageState
     if (_pacCanton != null && _parroquiasCat.isNotEmpty) {
       _parroquiasFiltradas =
           _parroquiasCat.where((p) => p['id_canton'] == _pacCanton).toList();
-      if (resetSelection)
+      if (resetSelection) {
         _pacParroquia = null;
-      else {
+      } else {
         bool existe = _parroquiasFiltradas.any((p) => p['id'] == _pacParroquia);
         if (!existe && _pacParroquia != null) _pacParroquia = null;
       }
@@ -542,7 +541,7 @@ class _ActualizarPacientePageState
 
   Widget _buildLoadingOverlay() {
     return Container(
-      color: Colors.black.withOpacity(0.6),
+      color: Colors.black.withValues(alpha: 0.6),
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
@@ -674,8 +673,9 @@ class _ActualizarPacientePageState
                                   final cOk = _formKeyClinico.currentState
                                           ?.validate() ??
                                       false;
-                                  if (tOk && pOk && cOk)
+                                  if (tOk && pOk && cOk) {
                                     _confirmAndFinishFixedOnly();
+                                  }
                                 },
                                 icon: const Icon(Icons.save_alt_rounded),
                                 label: const Text("Actualizar datos médicos"),
@@ -829,7 +829,7 @@ class _ActualizarPacientePageState
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTema.azulPrincipal.withOpacity(0.1),
+                  color: AppTema.azulPrincipal.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Padding(
@@ -999,7 +999,7 @@ class _ActualizarPacientePageState
   }
 
   Widget _buildSendingOverlay() => Container(
-      color: Colors.black.withOpacity(0.85),
+      color: Colors.black.withValues(alpha: 0.85),
       child: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (!_showSuccess)
@@ -1009,11 +1009,9 @@ class _ActualizarPacientePageState
               color: Colors.green, size: 120),
         const SizedBox(height: 32),
         Text(
-            true
-                ? (_showSuccess
-                    ? "Datos clínicos actualizados"
-                    : "Actualizando datos clínicos...")
-                : (_showSuccess ? "Guardado" : "Sincronizando..."),
+            _showSuccess
+                ? "Datos clínicos actualizados"
+                : "Actualizando datos clínicos...",
             style: GoogleFonts.inter(
                 color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))
       ])));
@@ -1564,7 +1562,7 @@ class _ActualizarPacientePageState
     if (changes.isEmpty) {
       showDialog(
         context: context,
-        barrierColor: Colors.black.withOpacity(0.8),
+        barrierColor: Colors.black.withValues(alpha: 0.8),
         barrierDismissible: false,
         builder: (ctx) => Center(
           child: Column(
@@ -2117,7 +2115,7 @@ class _ActualizarPacientePageState
   Step _stepTutor() => Step(
       isActive: _currentStep >= 0,
       state: _currentStep > 0 ? StepState.complete : StepState.editing,
-      title: Text(true ? "Referencia del tutor" : "Representante legal",
+      title: Text("Referencia del tutor",
           style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 14)),
       content: Form(
           key: _formKeyTutor,
@@ -2186,11 +2184,9 @@ class _ActualizarPacientePageState
           )));
 
   Step _stepPaciente() => Step(
-      isActive: _currentStep >= (true ? 0 : 1),
-      state: _currentStep > (true ? 0 : 1)
-          ? StepState.complete
-          : StepState.editing,
-      title: Text(true ? "Referencia del paciente" : "Identidad del paciente",
+      isActive: _currentStep >= 0,
+      state: _currentStep > 0 ? StepState.complete : StepState.editing,
+      title: Text("Referencia del paciente",
           style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 14)),
       content: Form(
           key: _formKeyPaciente,
@@ -2294,10 +2290,9 @@ class _ActualizarPacientePageState
           )));
 
   Step _stepClinico() => Step(
-      isActive: _currentStep >= (true ? 1 : 2),
+      isActive: _currentStep >= 1,
       state: StepState.editing,
-      title: Text(
-          true ? "Datos clínicos base" : "Protocolo de evaluación clínica",
+      title: Text("Datos clínicos base",
           style: GoogleFonts.inter(fontWeight: FontWeight.w800, fontSize: 14)),
       content: Form(
           key: _formKeyClinico,
@@ -2598,7 +2593,7 @@ class _ActualizarPacientePageState
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                      color: AppTema.verdeSalud.withOpacity(0.1),
+                      color: AppTema.verdeSalud.withValues(alpha: 0.1),
                       shape: BoxShape.circle),
                   child: Icon(activeIcon, color: AppTema.verdeSalud, size: 20),
                 ),
@@ -2613,7 +2608,7 @@ class _ActualizarPacientePageState
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                    color: AppTema.verdeSalud.withOpacity(0.1),
+                    color: AppTema.verdeSalud.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20)),
                 child: Text("${val.toInt()}/$max",
                     style: GoogleFonts.inter(
@@ -2737,7 +2732,7 @@ class _ActualizarPacientePageState
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: AppTema.verdeSalud.withOpacity(0.1),
+                color: AppTema.verdeSalud.withValues(alpha: 0.1),
                 shape: BoxShape.circle),
             child: const Text("⏱️", style: TextStyle(fontSize: 20)),
           ),
@@ -2793,13 +2788,13 @@ class _ActualizarPacientePageState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _brote
-            ? Colors.red.withOpacity(0.05)
-            : AppTema.verdeSalud.withOpacity(0.05),
+            ? Colors.red.withValues(alpha: 0.05)
+            : AppTema.verdeSalud.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
             color: _brote
-                ? Colors.red.withOpacity(0.1)
-                : AppTema.verdeSalud.withOpacity(0.1)),
+                ? Colors.red.withValues(alpha: 0.1)
+                : AppTema.verdeSalud.withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -2835,7 +2830,7 @@ class _ActualizarPacientePageState
           ),
           Switch.adaptive(
               value: _brote,
-              activeColor: Colors.red,
+              activeThumbColor: Colors.red,
               onChanged: (v) => setState(() => _brote = v)),
         ],
       ),
@@ -2991,8 +2986,9 @@ class _ActualizarPacientePageState
                         (item['id_subgrupo_alimentario'] as num?)?.toInt() ??
                             (item['id_subgrupo'] as num?)?.toInt();
                     if (_ingredientesBloqueados.contains(id)) return;
-                    if (idSub != null && _subgruposBloqueados.contains(idSub))
+                    if (idSub != null && _subgruposBloqueados.contains(idSub)) {
                       return;
+                    }
                     _selectedIngredientes.add(Map<String, dynamic>.from(item));
                   }
                 }
@@ -3114,8 +3110,9 @@ class _ActualizarPacientePageState
           (e['id_subgrupo'] as num?)?.toInt();
       if (!isIngredientes && blockedIds.contains(id)) return true;
       if (isIngredientes && blockedIngredientIds.contains(id)) return false;
-      if (isIngredientes && idSub != null && blockedIds.contains(idSub))
+      if (isIngredientes && idSub != null && blockedIds.contains(idSub)) {
         return false;
+      }
       if (!showSearch || q.isEmpty) return true;
       final name = _norm(e['nombre']).toLowerCase();
       final syns = (e['sinonimos'] as List? ?? [])
@@ -3218,7 +3215,7 @@ class _ActualizarPacientePageState
                           color: locked
                               ? Colors.grey.shade100
                               : isSel
-                                  ? AppTema.verdeSalud.withOpacity(0.12)
+                                  ? AppTema.verdeSalud.withValues(alpha: 0.12)
                                   : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
@@ -3434,10 +3431,11 @@ class _ActualizarPacientePageState
       child: InkWell(
         onTap: () => setState(() {
           _lactosa = val;
-          if (val)
+          if (val) {
             _restriccionesAlimentarias.add("INTOLERANCIA_LACTOSA");
-          else
+          } else {
             _restriccionesAlimentarias.remove("INTOLERANCIA_LACTOSA");
+          }
         }),
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
@@ -3454,7 +3452,7 @@ class _ActualizarPacientePageState
             boxShadow: [
               if (sel)
                 BoxShadow(
-                    color: greenBrand.withOpacity(0.05),
+                    color: greenBrand.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4))
             ],
@@ -3495,9 +3493,9 @@ class _ActualizarPacientePageState
 
   Widget _restrictionChip(String name, String code, bool isSel) {
     IconData icon = Icons.restaurant_outlined;
-    if (code.contains("GLUTEN"))
+    if (code.contains("GLUTEN")) {
       icon = Icons.grain_outlined;
-    else if (code.contains("FRUCTOSA"))
+    } else if (code.contains("FRUCTOSA"))
       icon = Icons.apple_outlined;
     else if (code.contains("HISTAMINA"))
       icon = Icons.science_outlined;
@@ -3526,7 +3524,7 @@ class _ActualizarPacientePageState
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isSel ? AppTema.verdeSalud.withOpacity(0.05) : Colors.white,
+          color: isSel ? AppTema.verdeSalud.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
               color: isSel ? AppTema.verdeSalud : Colors.grey.shade200,
@@ -3579,7 +3577,7 @@ class _ActualizarPacientePageState
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                     color: sel
-                        ? greenBrand.withOpacity(0.3)
+                        ? greenBrand.withValues(alpha: 0.3)
                         : const Color(0xFFE2E8F0)),
               ),
               child: ExpansionTile(
@@ -3819,7 +3817,7 @@ class _ActualizarPacientePageState
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 10)
                       ],
                     ),
@@ -3889,9 +3887,9 @@ class _ActualizarPacientePageState
   Widget _buildProfessionalPrediagnosis() => Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-          color: _omsColor.withOpacity(0.06),
+          color: _omsColor.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: _omsColor.withOpacity(0.2), width: 2)),
+          border: Border.all(color: _omsColor.withValues(alpha: 0.2), width: 2)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Row(children: [
@@ -3986,7 +3984,7 @@ class _ActualizarPacientePageState
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _omsColor.withOpacity(0.2)),
+            border: Border.all(color: _omsColor.withValues(alpha: 0.2)),
           ),
           child: _buildClinicalSummaryBullets(),
         ),
@@ -4207,30 +4205,34 @@ class _ActualizarPacientePageState
                 if (_pacFechaNac == null) return "Campo requerido";
                 final age =
                     DateTime.now().difference(_pacFechaNac!).inDays / 365.25;
-                if (age < 3 || age >= 18)
+                if (age < 3 || age >= 18) {
                   return "La edad debe ser mayor a 3 y menor a 18 años";
+                }
                 return null;
               }
               if (c == _tutCedula) {
                 if (v == null || v.trim().isEmpty) return "Campo requerido";
                 if (v.trim().length != 10) return "Debe tener 10 dígitos";
-                if (!RegExp(r'^[0-9]+$').hasMatch(v.trim()))
+                if (!RegExp(r'^[0-9]+$').hasMatch(v.trim())) {
                   return "Solo números";
+                }
               }
               if (c == _pacCedula) {
                 if (v == null || v.trim().isEmpty) {
                   if (l.contains("*")) return "Campo requerido";
                 } else {
                   if (v.trim().length != 10) return "Debe tener 10 dígitos";
-                  if (!RegExp(r'^[0-9]+$').hasMatch(v.trim()))
+                  if (!RegExp(r'^[0-9]+$').hasMatch(v.trim())) {
                     return "Solo números";
+                  }
                 }
               }
               if (c == _tutTelefono) {
                 if (v != null && v.trim().isNotEmpty) {
                   if (v.trim().length != 10) return "Debe tener 10 dígitos";
-                  if (!RegExp(r'^[0-9]+$').hasMatch(v.trim()))
+                  if (!RegExp(r'^[0-9]+$').hasMatch(v.trim())) {
                     return "Solo números";
+                  }
                 }
               }
               if (c == _tutEmail) {
@@ -4241,8 +4243,9 @@ class _ActualizarPacientePageState
                   }
                 }
               }
-              if (l.contains("*") && (v == null || v.trim().isEmpty))
+              if (l.contains("*") && (v == null || v.trim().isEmpty)) {
                 return "Campo requerido";
+              }
               return null;
             },
             maxLines: maxLines,
@@ -4312,7 +4315,7 @@ class _ActualizarPacientePageState
         Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-                color: greenBrand.withOpacity(0.12),
+                color: greenBrand.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12)),
             child: Icon(i, size: 20, color: greenBrand)),
         const SizedBox(width: 18),

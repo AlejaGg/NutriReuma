@@ -91,7 +91,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       if (widget.idPaciente != null) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
-        await ref.refresh(
+        final _ = await ref.refresh(
             planDiarioProvider((idPaciente: widget.idPaciente!, fecha: today))
                 .future);
       } else {
@@ -114,7 +114,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       if (widget.idPaciente != null) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
-        await ref.refresh(
+        final _ = await ref.refresh(
             planDiarioProvider((idPaciente: widget.idPaciente!, fecha: today))
                 .future);
       } else {
@@ -396,8 +396,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                       boxShadow: [
                         BoxShadow(
                           color: isFeatured
-                              ? colorScheme.primary.withOpacity(0.08)
-                              : Colors.black.withOpacity(0.03),
+                              ? colorScheme.primary.withValues(alpha: 0.08)
+                              : Colors.black.withValues(alpha: 0.03),
                           blurRadius: isFeatured ? 12 : 8,
                           offset: const Offset(0, 4),
                         ),
@@ -466,11 +466,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                                 child: Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.9),
+                                    color: Colors.white.withValues(alpha: 0.9),
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.08),
+                                        color: Colors.black.withValues(alpha: 0.08),
                                         blurRadius: 4,
                                         offset: const Offset(0, 2),
                                       ),
@@ -515,7 +515,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                                               color: (isFeatured
                                                       ? colorScheme.primary
                                                       : Colors.grey.shade200)
-                                                  .withOpacity(0.1),
+                                                  .withValues(alpha: 0.1),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Icon(
@@ -611,7 +611,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
             const SizedBox(height: 24),
             const _HealthyTipBanner(),
             const SizedBox(height: 32),
@@ -625,7 +625,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             if (widget.idPaciente != null) {
               final now = DateTime.now();
               final today = DateTime(now.year, now.month, now.day);
-              await ref.refresh(planDiarioProvider(
+              final _ = await ref.refresh(planDiarioProvider(
                       (idPaciente: widget.idPaciente!, fecha: today))
                   .future);
             } else {
@@ -660,8 +660,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     nombre = nombre.toLowerCase();
     if (nombre.contains("desayuno")) return Icons.coffee_rounded;
     if (nombre.contains("almuerzo")) return Icons.restaurant_rounded;
-    if (nombre.contains("merienda") || nombre.contains("cena"))
+    if (nombre.contains("merienda") || nombre.contains("cena")) {
       return Icons.nights_stay_rounded;
+    }
     if (nombre.contains("mañana")) return Icons.wb_sunny_rounded;
     if (nombre.contains("tarde")) return Icons.wb_twilight_rounded;
     return Icons.fastfood_rounded;
@@ -708,7 +709,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.35),
+            color: color.withValues(alpha: 0.35),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -979,7 +980,7 @@ class _UpcomingMealCardState extends State<_UpcomingMealCard> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: widget.isConsumida
-            ? BorderSide(color: AppTema.verdeSalud.withOpacity(0.5), width: 1.5)
+            ? BorderSide(color: AppTema.verdeSalud.withValues(alpha: 0.5), width: 1.5)
             : BorderSide.none,
       ),
       elevation: widget.isConsumida ? 0 : 1,
@@ -1117,10 +1118,10 @@ class _HealthyTipBanner extends ConsumerWidget {
             color: const Color(0xFFF0FDF4),
             borderRadius: BorderRadius.circular(40),
             border: Border.all(
-                color: AppTema.verdeSalud.withOpacity(0.3), width: 1.2),
+                color: AppTema.verdeSalud.withValues(alpha: 0.3), width: 1.2),
             boxShadow: [
               BoxShadow(
-                color: AppTema.verdeSalud.withOpacity(0.08),
+                color: AppTema.verdeSalud.withValues(alpha: 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

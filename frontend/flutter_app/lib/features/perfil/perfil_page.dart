@@ -38,8 +38,12 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
     _cedulaController.dispose();
     _telefonoController.dispose();
     _direccionController.dispose();
-    for (final ctrl in _tituloCtrls.values) ctrl.dispose();
-    for (final ctrl in _instCtrls.values) ctrl.dispose();
+    for (final ctrl in _tituloCtrls.values) {
+      ctrl.dispose();
+    }
+    for (final ctrl in _instCtrls.values) {
+      ctrl.dispose();
+    }
     super.dispose();
   }
 
@@ -197,13 +201,13 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
           ]),
       child: Column(
         children: [
           CircleAvatar(
             radius: 60,
-            backgroundColor: AppTema.azulPrincipal.withOpacity(0.1),
+            backgroundColor: AppTema.azulPrincipal.withValues(alpha: 0.1),
             child: Text(
                 (_nombresController.text.isNotEmpty
                         ? _nombresController.text[0]
@@ -284,7 +288,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
           ]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,17 +366,18 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
               
               IconData roleIcon = Icons.person_rounded;
               final nombreLC = rolNombre.toLowerCase();
-              if (nombreLC.contains("admin")) roleIcon = Icons.admin_panel_settings_rounded;
-              else if (nombreLC.contains("médico") || nombreLC.contains("medico")) roleIcon = Icons.medical_services_rounded;
+              if (nombreLC.contains("admin")) {
+                roleIcon = Icons.admin_panel_settings_rounded;
+              } else if (nombreLC.contains("médico") || nombreLC.contains("medico")) roleIcon = Icons.medical_services_rounded;
               else if (nombreLC.contains("nutricionista")) roleIcon = Icons.restaurant_menu_rounded;
               
               return Container(
                 margin: const EdgeInsets.only(bottom: 20),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppTema.grisLienzo.withOpacity(0.5),
+                  color: AppTema.grisLienzo.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.black.withOpacity(0.05)),
+                  border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,7 +387,7 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppTema.verdeSalud.withOpacity(0.1),
+                            color: AppTema.verdeSalud.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(roleIcon, size: 16, color: AppTema.verdeSalud),
@@ -521,12 +526,12 @@ class _PerfilPageState extends ConsumerState<PerfilPage> {
           decoration: InputDecoration(
               labelText: label,
               prefixIcon: Icon(icon,
-                  size: 20, color: AppTema.azulPrincipal.withOpacity(0.6)),
+                  size: 20, color: AppTema.azulPrincipal.withValues(alpha: 0.6)),
               labelStyle: GoogleFonts.inter(fontSize: 13, color: Colors.black54),
               floatingLabelStyle: GoogleFonts.inter(
                   color: AppTema.azulPrincipal, fontWeight: FontWeight.bold),
               filled: true,
-              fillColor: fillColor ?? AppTema.grisLienzo.withOpacity(0.5),
+              fillColor: fillColor ?? AppTema.grisLienzo.withValues(alpha: 0.5),
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none),
@@ -608,7 +613,7 @@ class _SaveProgressDialogState extends State<_SaveProgressDialog> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),

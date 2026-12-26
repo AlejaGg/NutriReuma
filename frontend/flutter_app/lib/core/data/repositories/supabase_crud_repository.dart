@@ -122,30 +122,13 @@ class SupabaseCrudRepository {
   }) async {
     final data = <String, dynamic>{};
     if (nombreCompleto != null) data["nombre_completo"] = nombreCompleto;
-    if (username != null) data["username"] = username;
     if (cedula != null) data["cedula"] = cedula;
     if (telefono != null) data["telefono"] = telefono;
     if (direccion != null) data["direccion"] = direccion;
-    if (email != null) data["email"] = email;
-    if (rolesAsignados != null) data["roles_asignados"] = rolesAsignados;
     await _dio.put("perfil/mi-perfil", data: data);
   }
 
   // --- CLÍNICO: CONDICIONES Y CATÁLOGOS ---
-  Future<void> createConditionType(
-      {required String codigo, required String nombre}) async {
-    await _dio.post("crud/condition-types",
-        data: {"codigo": codigo, "nombre": nombre});
-  }
-
-  Future<void> updateConditionType(
-      {required int idTipoCondicion, String? codigo, String? nombre}) async {
-    final data = <String, dynamic>{};
-    if (codigo != null) data["codigo"] = codigo;
-    if (nombre != null) data["nombre"] = nombre;
-    await _dio.put("crud/condition-types/$idTipoCondicion", data: data);
-  }
-
   Future<void> createCondition({
     String? codigo,
     required String nombre,
@@ -213,14 +196,6 @@ class SupabaseCrudRepository {
         "direccion": direccion,
       },
     );
-  }
-
-  Future<void> rateRecipe(
-      {required int idReceta,
-      required int calificacion,
-      String? comentario}) async {
-    await _dio.post("recetas/$idReceta/calificar",
-        data: {"calificacion": calificacion, "comentario": comentario});
   }
 
   Future<List<Map<String, dynamic>>> fetchPlanItemsByPaciente(String idPaciente,
@@ -339,61 +314,6 @@ class SupabaseCrudRepository {
   Future<Map<String, dynamic>?> findTutorByCedula(String cedula) async {
     final resp = await _dio.get("usuarios/tutor-by-cedula/$cedula");
     return resp.data != null ? Map<String, dynamic>.from(resp.data) : null;
-  }
-
-  Future<Map<String, dynamic>?> fetchCurrentClinicalControl(
-      {required String idPaciente}) async {
-    final resp = await _dio.get("pacientes/$idPaciente/control-actual");
-    return resp.data != null ? Map<String, dynamic>.from(resp.data) : null;
-  }
-
-  Future<void> updateCurrentClinicalControl(
-      {required String idPaciente,
-      required Map<String, dynamic> controlClinico}) async {
-    await _dio.put("pacientes/$idPaciente/control-actual",
-        data: controlClinico);
-  }
-
-  // --- VÍNCULOS Y BÚSQUEDA ---
-  Future<List<Map<String, dynamic>>> fetchTutorPatientLinks() async {
-    final response = await _dio.get("registro/vinculos");
-    return _toRows(response.data);
-  }
-
-  Future<List<Map<String, dynamic>>> searchTutors(
-      {required String query, int limit = 10}) async {
-    final resp = await _dio.get("usuarios/buscar-tutores",
-        queryParameters: {"q": query, "limit": limit});
-    return _toRows(resp.data);
-  }
-
-  Future<void> linkTutorToPatient(
-      {required String idUsuarioTutor,
-      required String idPaciente,
-      required dynamic idParentesco,
-      bool esPrincipal = false}) async {
-    await _dio.post("registro/vincular", data: {
-      "id_tutor": idUsuarioTutor,
-      "id_paciente": idPaciente,
-      "parentesco": idParentesco,
-      "es_principal": esPrincipal
-    });
-  }
-
-  Future<void> updateTutorPatientLink(
-      {required int idVinculo,
-      dynamic idParentesco,
-      bool? activo,
-      bool? esPrincipal}) async {
-    final data = <String, dynamic>{};
-    if (idParentesco != null) data["parentesco"] = idParentesco;
-    if (activo != null) data["activo"] = activo;
-    if (esPrincipal != null) data["es_principal"] = esPrincipal;
-    await _dio.put("registro/vinculos/$idVinculo", data: data);
-  }
-
-  Future<void> unlinkTutorPatient({required int idVinculo}) async {
-    await _dio.delete("registro/vinculos/$idVinculo");
   }
 
   // --- RECETAS, INGREDIENTES Y CATÁLOGOS ---

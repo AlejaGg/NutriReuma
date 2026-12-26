@@ -1,7 +1,10 @@
+import logging
 from typing import List
 from app.infraestructura.database.db import db_cursor
 from ...domain.modelos.reglas import Regla, FuenteRegla, TipoAccion, TipoObjetivo
 from ...domain.repositorios.interfaces import IRepositorioRegla
+
+logger = logging.getLogger(__name__)
 
 class RepositorioReglaPostgres(IRepositorioRegla):
     def obtener_reglas_por_condiciones(self, ids_condiciones: List[int]) -> List[Regla]:
@@ -198,7 +201,7 @@ class RepositorioReglaPostgres(IRepositorioRegla):
                     return {"items": items, "total": total}
                 return items
             except Exception as e:
-                print(f"Error en listar_reglas_detalladas: {e}")
+                logger.exception("Error en listar_reglas_detalladas: %s", e)
                 return {"items": [], "total": 0} if include_total else []
 
     def guardar_regla(self, data: dict) -> int:

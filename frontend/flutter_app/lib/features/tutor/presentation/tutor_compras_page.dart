@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../core/state/app_providers.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/error_conexion_widget.dart';
 
 class TutorComprasPage extends ConsumerStatefulWidget {
@@ -132,7 +131,7 @@ class _TutorComprasPageState extends ConsumerState<TutorComprasPage> {
                                         ? Icons.shopping_basket_outlined
                                         : Icons.check_circle_outline,
                                     size: 64,
-                                    color: colorScheme.outline.withOpacity(0.5),
+                                    color: colorScheme.outline.withValues(alpha: 0.5),
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
@@ -153,8 +152,9 @@ class _TutorComprasPageState extends ConsumerState<TutorComprasPage> {
                           {};
                       for (var item in displayItems) {
                         final cat = item["categoria"] ?? "OTROS";
-                        if (!groupedItems.containsKey(cat))
+                        if (!groupedItems.containsKey(cat)) {
                           groupedItems[cat] = [];
+                        }
                         groupedItems[cat]!.add(item);
                       }
 
@@ -206,7 +206,7 @@ class _TutorComprasPageState extends ConsumerState<TutorComprasPage> {
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                          color: colorScheme.primary.withOpacity(0.2),
+                          color: colorScheme.primary.withValues(alpha: 0.2),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -217,7 +217,7 @@ class _TutorComprasPageState extends ConsumerState<TutorComprasPage> {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                         child: Container(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha: 0.7),
                           child: SegmentedButton<int>(
                             segments: const [
                               ButtonSegment(

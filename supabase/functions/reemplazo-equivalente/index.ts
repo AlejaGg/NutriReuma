@@ -17,14 +17,7 @@ Deno.serve(async (req) => {
         headers: { "Content-Type": "application/json" },
       });
     }
-
-    const { ingrediente_id } = await req.json();
-    if (!ingrediente_id || Number(ingrediente_id) <= 0) {
-      return new Response(JSON.stringify({ error: "ingrediente_id is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+    const token = authHeader.slice("Bearer ".length).trim();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -36,6 +29,21 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(supabaseUrl, serviceRole);
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return new Response(JSON.stringify({ error: "Invalid or expired token" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { ingrediente_id } = await req.json();
+    if (!ingrediente_id || Number(ingrediente_id) <= 0) {
+      return new Response(JSON.stringify({ error: "ingrediente_id is required" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     const { data, error } = await admin
       .schema("nutricion")

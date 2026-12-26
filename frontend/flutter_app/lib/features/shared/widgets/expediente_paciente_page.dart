@@ -70,11 +70,13 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
 
   @override
   Widget build(BuildContext context) {
-    if (_loading)
+    if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    if (_data == null)
+    }
+    if (_data == null) {
       return const Scaffold(
           body: Center(child: Text("Error al cargar expediente")));
+    }
 
     final pac = _data!['paciente'];
     final tutor = _data!['tutor'];
@@ -162,7 +164,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
       decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: tx.withOpacity(0.3))),
+          border: Border.all(color: tx.withValues(alpha: 0.3))),
       child: Row(
         children: [
           Icon(Icons.calendar_month, size: 16, color: tx),
@@ -227,7 +229,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
               "${pac['canton_nombre'] ?? ''}, ${pac['parroquia_nombre'] ?? ''}"),
           const Divider(height: 40),
           _sidebarItem(
-              "ESTADO OMS ACTUAL", ctrl?['estado_nutricional'] ?? "PENDIENTE"),
+              "ESTADO OMS ACTUAL", ctrl['estado_nutricional'] ?? "PENDIENTE"),
           const Spacer(),
           if (!_puedeRegistrarControl)
             Container(
@@ -519,8 +521,9 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
 
   Widget _buildTabHistorial() {
     final historial = (_data!['historial_controles'] as List? ?? []);
-    if (historial.isEmpty)
+    if (historial.isEmpty) {
       return const Center(child: Text("Sin historial clínico registrado."));
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(40),
@@ -649,7 +652,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
                 drawVerticalLine: true,
                 getDrawingHorizontalLine: (v) => FlLine(
                     color: v == 0
-                        ? Colors.green.withOpacity(0.3)
+                        ? Colors.green.withValues(alpha: 0.3)
                         : Colors.grey.shade100,
                     strokeWidth: 1)),
             titlesData: FlTitlesData(
@@ -666,8 +669,9 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
                   sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (v, meta) {
-                        if (v.toInt() >= historial.length)
+                        if (v.toInt() >= historial.length) {
                           return const SizedBox.shrink();
+                        }
                         final fecha = DateTime.parse(
                             historial[v.toInt()]['fecha_control']);
                         return Text(DateFormat('dd/MM').format(fecha),
@@ -768,7 +772,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
                 drawVerticalLine: true,
                 getDrawingHorizontalLine: (v) => FlLine(
                     color: v == 0
-                        ? Colors.blue.withOpacity(0.3)
+                        ? Colors.blue.withValues(alpha: 0.3)
                         : Colors.grey.shade100,
                     strokeWidth: 1)),
             titlesData: FlTitlesData(
@@ -785,8 +789,9 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
                   sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (v, meta) {
-                        if (v.toInt() >= historial.length)
+                        if (v.toInt() >= historial.length) {
                           return const SizedBox.shrink();
+                        }
                         final fecha = DateTime.parse(
                             historial[v.toInt()]['fecha_control']);
                         return Text(DateFormat('dd/MM').format(fecha),
@@ -808,7 +813,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
                 barWidth: 4,
                 dotData: const FlDotData(show: true),
                 belowBarData: BarAreaData(
-                    show: true, color: Colors.blue.withOpacity(0.1)),
+                    show: true, color: Colors.blue.withValues(alpha: 0.1)),
               ),
               // PESO IDEAL (línea punteada)
               LineChartBarData(
@@ -893,9 +898,9 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
           side: BorderSide(color: Colors.grey.shade200)),
       child: ListTile(
         onTap: () =>
-            _mostrarDetalleConsulta(Map<String, dynamic>.from(h as Map)),
+            _mostrarDetalleConsulta(Map<String, dynamic>.from(h)),
         leading: CircleAvatar(
-            backgroundColor: AppTema.azulPrincipal.withOpacity(0.1),
+            backgroundColor: AppTema.azulPrincipal.withValues(alpha: 0.1),
             child: Text(DateFormat('dd').format(fecha),
                 style: const TextStyle(
                     color: AppTema.azulPrincipal,
@@ -908,7 +913,7 @@ class _ExpedientePacientePageState extends ConsumerState<ExpedientePacientePage>
           icon:
               const Icon(Icons.edit_note_rounded, color: AppTema.azulPrincipal),
           onPressed: () => _abrirFormularioControlEdicion(
-              Map<String, dynamic>.from(h as Map)),
+              Map<String, dynamic>.from(h)),
         ),
       ),
     );
@@ -1152,9 +1157,9 @@ class _FormularioControlMensualState
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-          color: _omsColor.withOpacity(0.1),
+          color: _omsColor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: _omsColor.withOpacity(0.3))),
+          border: Border.all(color: _omsColor.withValues(alpha: 0.3))),
       child: Column(children: [
         const Text("ESTADO NUTRICIONAL ACTUAL (OMS)",
             style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
@@ -1293,9 +1298,10 @@ class _FormularioControlMensualState
                           firstDate:
                               DateTime.now().subtract(const Duration(days: 30)),
                           lastDate: DateTime.now());
-                      if (f != null)
+                      if (f != null) {
                         setState(
                             () => _condicionesTemporalesSeleccionadas[id] = f);
+                      }
                     } else {
                       setState(
                           () => _condicionesTemporalesSeleccionadas.remove(id));
@@ -1330,9 +1336,10 @@ class _FormularioControlMensualState
                           firstDate:
                               DateTime.now().subtract(const Duration(days: 60)),
                           lastDate: DateTime.now());
-                      if (d != null)
+                      if (d != null) {
                         setState(() =>
                             _condicionesTemporalesSeleccionadas[e.key] = d);
+                      }
                     },
                     child: Text(DateFormat('dd/MM/yy').format(e.value),
                         style: const TextStyle(fontSize: 11)),
@@ -1453,10 +1460,13 @@ class _FormularioControlMensualState
       }
       widget.onSuccess();
     } catch (e) {
+      if (!mounted) return;
       NutriSnack.show(context, "Error al registrar control",
           isError: true, ref: ref);
     } finally {
-      setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -1570,7 +1580,7 @@ class _FormularioControlMensualState
         decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withOpacity(0.3))),
+            border: Border.all(color: color.withValues(alpha: 0.3))),
         child: Column(children: [
           Row(children: [
             Text(emoji, style: const TextStyle(fontSize: 24)),

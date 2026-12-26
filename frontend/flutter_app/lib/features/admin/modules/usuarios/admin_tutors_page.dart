@@ -458,20 +458,20 @@ class _AdminTutorsDataSource extends DataTableSource {
         cells: [
         DataCell(SizedBox(
           width: totalWidth * 0.35,
-          child: Row(
+          child: const Row(
             children: [
-              const NutriShimmer(
+              NutriShimmer(
                   width: 32,
                   height: 32,
                   borderRadius: BorderRadius.all(Radius.circular(16))),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const NutriShimmer(width: 120, height: 12),
-                  const SizedBox(height: 4),
-                  const NutriShimmer(width: 180, height: 10),
+                  NutriShimmer(width: 120, height: 12),
+                  SizedBox(height: 4),
+                  NutriShimmer(width: 180, height: 10),
                 ],
               ),
             ],
@@ -485,15 +485,15 @@ class _AdminTutorsDataSource extends DataTableSource {
             child: const Center(child: NutriShimmer(width: 60, height: 20)))),
         DataCell(SizedBox(
           width: totalWidth * 0.35,
-          child: Row(
+          child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const NutriShimmer(
+              NutriShimmer(
                   width: 24,
                   height: 24,
                   borderRadius: BorderRadius.all(Radius.circular(12))),
-              const SizedBox(width: 12),
-              const NutriShimmer(
+              SizedBox(width: 12),
+              NutriShimmer(
                   width: 24,
                   height: 24,
                   borderRadius: BorderRadius.all(Radius.circular(12))),

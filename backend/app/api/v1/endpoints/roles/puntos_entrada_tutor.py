@@ -1,4 +1,6 @@
 from datetime import date, time, datetime
+from zoneinfo import ZoneInfo
+import logging
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.deps import require_roles
@@ -20,6 +22,54 @@ from app.schemas.v1.tutor import (
 )
 
 router = APIRouter(prefix="/tutor", tags=["Tutor"])
+logger = logging.getLogger(__name__)
+_TZ_EC = ZoneInfo("America/Guayaquil")
+
+
+def _verificar_acceso_tutor_paciente(user: UserContext, id_paciente: str, permitir_nutricionista: bool = False) -> None:
+    """Impide acceso cruzado (IDOR) verificando que el paciente pertenezca al tutor autenticado."""
+    if "admin" in user.roles or user.role == "admin":
+        return
+    if permitir_nutricionista and ("nutricionista" in user.roles or "medico" in user.roles):
+        return
+    if not id_paciente:
+        raise HTTPException(status_code=400, detail="ID de paciente requerido")
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            SELECT 1
+            FROM usuarios.tutor_paciente tp
+            JOIN usuarios.usuario u ON u.id = tp.id_usuario_tutor
+            WHERE tp.id_paciente::text = %s
+              AND coalesce(tp.activo, true) = true
+              AND (u.auth_user_id::text = %s OR u.id::text = %s)
+            LIMIT 1
+            """,
+            (str(id_paciente), str(user.user_id), str(user.user_id)),
+        )
+        if not cur.fetchone():
+            raise HTTPException(status_code=403, detail="No tiene permisos sobre este paciente")
+
+
+def _verificar_acceso_tutor_plan_item(user: UserContext, id_plan_item: int) -> None:
+    """Verifica que el plan_item pertenezca a un paciente asignado al tutor autenticado."""
+    if "admin" in user.roles or user.role == "admin":
+        return
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            SELECT pn.id_paciente::text
+            FROM interaccion.plan_item pi
+            JOIN interaccion.plan_nutricional pn ON pn.id = pi.id_plan
+            WHERE pi.id = %s
+            LIMIT 1
+            """,
+            (id_plan_item,),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Plan item no encontrado")
+    _verificar_acceso_tutor_paciente(user, row[0])
 
 @router.get("/mis-pacientes", response_model=List[Dict[str, Any]])
 def obtener_mis_pacientes(
@@ -31,14 +81,16 @@ def obtener_mis_pacientes(
     return repo.listar_pacientes_por_tutor(user.user_id)
 
 @router.get("/verificar-onboarding/{id_paciente}")
-def verificar_onboarding(id_paciente: str, _=Depends(require_roles("tutor", "admin"))):
+def verificar_onboarding(id_paciente: str, user: UserContext = Depends(require_roles("tutor", "admin"))):
+    _verificar_acceso_tutor_paciente(user, id_paciente)
     with db_cursor() as cur:
         cur.execute("SELECT preferencias_configuradas FROM usuarios.paciente WHERE id = %s", (id_paciente,))
         res = cur.fetchone()
         return {"configuradas": res[0] if res else False}
 
 @router.get("/subgrupos-preferencia/{id_paciente}", response_model=List[SubgrupoPreferenciaResponse])
-def listar_subgrupos_preferencia(id_paciente: str, _=Depends(require_roles("tutor", "admin"))):
+def listar_subgrupos_preferencia(id_paciente: str, user: UserContext = Depends(require_roles("tutor", "admin"))):
+    _verificar_acceso_tutor_paciente(user, id_paciente)
     with db_cursor() as cur:
         cur.execute("""
             with conds as (
@@ -117,11 +169,12 @@ def listar_subgrupos_preferencia(id_paciente: str, _=Depends(require_roles("tuto
         return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 @router.post("/guardar-preferencias", response_model=SuccessResponse)
-def guardar_preferencias(payload: Dict[str, Any], _=Depends(require_roles("tutor", "admin"))):
+def guardar_preferencias(payload: Dict[str, Any], user: UserContext = Depends(require_roles("tutor", "admin"))):
     id_paciente = payload.get("id_paciente")
     subgrupos_ids = payload.get("subgrupos_ids", [])
     if not id_paciente:
         raise HTTPException(status_code=400, detail="ID de paciente requerido")
+    _verificar_acceso_tutor_paciente(user, str(id_paciente))
     with db_cursor() as cur:
         cur.execute("DELETE FROM interaccion.preferencia_paciente WHERE id_paciente = %s", (id_paciente,))
         if subgrupos_ids:
@@ -131,17 +184,18 @@ def guardar_preferencias(payload: Dict[str, Any], _=Depends(require_roles("tutor
         return SuccessResponse()
 
 @router.post("/marcar-consumida", response_model=SuccessResponse)
-def marcar_consumida(payload: Dict[str, Any], _=Depends(require_roles("tutor", "admin"))):
+def marcar_consumida(payload: Dict[str, Any], user: UserContext = Depends(require_roles("tutor", "admin"))):
     id_plan_item = payload.get("id_plan_item")
     consumida = bool(payload.get("consumida", True))
     if not id_plan_item:
         raise HTTPException(status_code=400, detail="ID de plan_item requerido")
+    _verificar_acceso_tutor_plan_item(user, int(id_plan_item))
     from app.infraestructura.repositorios.repositorio_seguimiento import RepositorioSeguimientoPostgres
     repo = RepositorioSeguimientoPostgres()
     ventana = repo.obtener_ventana_consumo(id_plan_item)
     if not ventana:
         raise HTTPException(status_code=404, detail="Plan item no encontrado")
-    if not _consumo_dentro_de_horario(ventana, payload.get("fecha"), payload.get("hora")):
+    if not _consumo_dentro_de_horario(ventana):
         raise HTTPException(
             status_code=409,
             detail="El horario del momento de comida ya venció, no se puede registrar el consumo"
@@ -149,43 +203,26 @@ def marcar_consumida(payload: Dict[str, Any], _=Depends(require_roles("tutor", "
     exito = repo.marcar_item_consumido(id_plan_item, consumida)
     return SuccessResponse(success=exito)
 
-def _parse_hora(value: Any) -> Optional[time]:
-    if not isinstance(value, str):
-        return None
-    try:
-        return datetime.strptime(value, "%H:%M").time()
-    except ValueError:
-        pass
-    try:
-        return datetime.strptime(value, "%H:%M:%S").time()
-    except ValueError:
-        return None
-
-def _consumo_dentro_de_horario(ventana: dict, fecha: Any, hora: Any) -> bool:
-    """Solo permite marcar/desmarcar consumo dentro de la ventana del momento de comida."""
-    if not fecha or not hora:
-        return False
-    try:
-        fecha_cliente = date.fromisoformat(str(fecha))
-    except ValueError:
-        return False
-    if ventana.get("fecha_programada") != fecha_cliente:
+def _consumo_dentro_de_horario(ventana: dict) -> bool:
+    """Solo permite marcar/desmarcar consumo dentro de la ventana del momento usando hora del servidor."""
+    ahora = datetime.now(_TZ_EC)
+    if ventana.get("fecha_programada") != ahora.date():
         return False
     hora_inicio = ventana.get("hora_inicio")
     hora_fin = ventana.get("hora_fin")
-    hora_cliente = _parse_hora(hora)
-    if hora_cliente is None or not hora_inicio or not hora_fin:
+    if not hora_inicio or not hora_fin:
         return False
-    return hora_inicio <= hora_cliente <= hora_fin
+    return hora_inicio <= ahora.time() <= hora_fin
 
 @router.get("/plan-diario/{id_paciente}")
 def obtener_plan_diario(
     id_paciente: str,
-    fecha: date = date.today(),
+    fecha: Optional[date] = Query(default=None),
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
-    return caso_uso.obtener_plan_del_dia(id_paciente, fecha)
+    _verificar_acceso_tutor_paciente(user, id_paciente)
+    return caso_uso.obtener_plan_del_dia(id_paciente, fecha or datetime.now(_TZ_EC).date())
 
 @router.get("/dias-con-plan/{id_paciente}")
 def obtener_dias_con_plan(
@@ -193,16 +230,19 @@ def obtener_dias_con_plan(
     mes: int = Query(...),
     anio: int = Query(...),
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
+    _verificar_acceso_tutor_paciente(user, id_paciente)
     return caso_uso.obtener_dias_con_plan(id_paciente, mes, anio)
 
 @router.get("/receta-detalle/{id_receta}")
 def obtener_detalle_tutor(
     id_receta: int,
     id_paciente: str | None = Query(default=None),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
+    if id_paciente:
+        _verificar_acceso_tutor_paciente(user, id_paciente)
     from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
     repo = RepositorioRecetaPostgres()
     res = repo.obtener_detalle_completo(id_receta, id_paciente)
@@ -218,7 +258,7 @@ def listar_motivos_rechazo(_=Depends(require_roles("tutor", "admin"))):
         return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 @router.post("/evaluar-receta")
-def evaluar_receta(payload: Dict[str, Any], _=Depends(require_roles("tutor", "admin"))):
+def evaluar_receta(payload: Dict[str, Any], user: UserContext = Depends(require_roles("tutor", "admin"))):
     id_paciente = payload.get("id_paciente")
     id_receta = payload.get("id_receta")
     estrellas = payload.get("estrellas")
@@ -227,6 +267,7 @@ def evaluar_receta(payload: Dict[str, Any], _=Depends(require_roles("tutor", "ad
     
     if not id_paciente or not id_receta or not estrellas:
         raise HTTPException(status_code=400, detail="Faltan datos obligatorios")
+    _verificar_acceso_tutor_paciente(user, str(id_paciente))
 
     with db_cursor() as cur:
         cur.execute("""
@@ -245,8 +286,9 @@ def evaluar_receta(payload: Dict[str, Any], _=Depends(require_roles("tutor", "ad
 def registrar_consumo(
     payload: RegistroConsumoRequest,
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
+    _verificar_acceso_tutor_plan_item(user, int(payload.id_plan_item))
     try:
         exito = caso_uso.registrar_comida_consumida(payload.model_dump())
         return {"success": exito}
@@ -258,8 +300,9 @@ def obtener_estadisticas_adherencia(
     id_paciente: str,
     dias: int = Query(default=7, ge=1, le=30),
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
+    _verificar_acceso_tutor_paciente(user, id_paciente)
     return caso_uso.obtener_estadisticas_adherencia(id_paciente, dias)
 
 @router.get("/momentos-comida")
@@ -282,8 +325,9 @@ def listar_recetas_seguras(
     id_tipo_plato: int | None = Query(default=None),
     limite: int = Query(default=20),
     offset: int = Query(default=0),
-    _=Depends(require_roles("tutor", "admin", "nutricionista"))
+    user: UserContext = Depends(require_roles("tutor", "admin", "nutricionista"))
 ):
+    _verificar_acceso_tutor_paciente(user, id_paciente, permitir_nutricionista=True)
     from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
     repo = RepositorioRecetaPostgres()
     return repo.obtener_recetas_seguras_para_paciente(
@@ -298,12 +342,14 @@ def listar_recetas_seguras(
 @router.get("/lista-compras/{id_paciente}")
 def obtener_lista_compras(
     id_paciente: str,
-    fecha_inicio: date = date.today(),
-    fecha_fin: date = date.today(),
+    fecha_inicio: Optional[date] = Query(default=None),
+    fecha_fin: Optional[date] = Query(default=None),
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento),
-    _=Depends(require_roles("tutor", "admin"))
+    user: UserContext = Depends(require_roles("tutor", "admin"))
 ):
-    return caso_uso.obtener_lista_compras(id_paciente, fecha_inicio, fecha_fin)
+    _verificar_acceso_tutor_paciente(user, id_paciente)
+    hoy = datetime.now(_TZ_EC).date()
+    return caso_uso.obtener_lista_compras(id_paciente, fecha_inicio or hoy, fecha_fin or hoy)
 
 @router.post("/generar-plan-automatico")
 def generar_plan_automatico(
@@ -311,18 +357,18 @@ def generar_plan_automatico(
     user: UserContext = Depends(require_roles("tutor", "admin")),
     caso_uso: CasoUsoGenerarPlanAutomatico = Depends(obtener_caso_uso_generar_plan)
 ):
+    _verificar_acceso_tutor_paciente(user, request.id_paciente)
     try:
         def simple_logger(msg: str):
-            print(f"[GEN_PLAN] {msg}")
+            logger.info("[GEN_PLAN] %s", msg)
 
         hora_act = None
         if request.hora_actual:
             try:
-                from datetime import time
                 parts = [int(p) for p in request.hora_actual.split(":")]
                 hora_act = time(parts[0], parts[1], parts[2] if len(parts) > 2 else 0)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Formato hora_actual inválido en generar_plan_automatico: %s", exc)
 
         return caso_uso.ejecutar_tutor(
             id_paciente=request.id_paciente,
@@ -342,6 +388,7 @@ def intercambiar_receta_plan(
     user: UserContext = Depends(require_roles("tutor", "admin")),
     caso_uso: CasoUsoGenerarPlanAutomatico = Depends(obtener_caso_uso_generar_plan)
 ):
+    _verificar_acceso_tutor_plan_item(user, int(request.id_plan_item))
     try:
         return caso_uso.intercambiar_receta(request.id_plan_item)
     except Exception as e:
@@ -380,6 +427,7 @@ def eliminar_receta_plan(
     user: UserContext = Depends(require_roles("tutor", "admin")),
     caso_uso: CasoUsoGestionarSeguimiento = Depends(obtener_caso_uso_gestionar_seguimiento)
 ):
+    _verificar_acceso_tutor_plan_item(user, int(request.id_plan_item))
     try:
         exito = caso_uso.eliminar_item_plan(request.id_plan_item)
         if not exito:

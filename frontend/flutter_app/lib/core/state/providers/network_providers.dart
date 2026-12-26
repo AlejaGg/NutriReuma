@@ -1,4 +1,5 @@
 import "package:dio/dio.dart";
+import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:supabase_flutter/supabase_flutter.dart";
 
@@ -41,7 +42,7 @@ final dioProvider = Provider<Dio>((ref) {
               }
             }
             exception = ValidationException(msg, errors: errorMap);
-          } else if (status! >= 500) {
+          } else if (status != null && status >= 500) {
             exception = ServerException(statusCode: status, originalError: e);
           } else {
             String msg = "Ocurrió un error inesperado";
@@ -89,7 +90,9 @@ final dioProvider = Provider<Dio>((ref) {
               ref.read(authErrorProvider.notifier).state =
                   "Tu cuenta ha sido desactivada. Contacta al administrador.";
               await safeSignOut(client);
-            } catch (_) {}
+            } catch (e) {
+              debugPrint("Error cerrando sesión tras cuenta desactivada: $e");
+            }
           } else {
             ref.invalidate(appRoleProvider);
           }

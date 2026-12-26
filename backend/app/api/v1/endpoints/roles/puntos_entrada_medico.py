@@ -1,4 +1,5 @@
 from typing import Any, Optional, List, Dict
+import logging
 from datetime import date, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.deps import require_roles, UserContext
@@ -26,6 +27,7 @@ from app.infraestructura.repositorios.repositorio_clinico import RepositorioClin
 from app.infraestructura.servicios.servicio_oms import ServicioOMS
 
 router = APIRouter(tags=["Medico"])
+logger = logging.getLogger(__name__)
 
 @router.post("/pre-diagnostico-nutricional", response_model=PreDiagnosticoResponse)
 def pre_diagnostico_nutricional(
@@ -509,15 +511,7 @@ def registrar_control_mensual(
         id_control = caso_uso.registrar_control_mensual(id_paciente, payload, id_medico=user.user_id)
         return {"id": id_control, "message": "Control mensual registrado"}
     except Exception as exc:
-        import traceback
-        from datetime import datetime
-        try:
-            with open(r"C:\Users\mirya\.gemini\antigravity\brain\ba418634-c7f5-4b41-9f80-d868b237ea53\backend_error.log", "a", encoding="utf-8") as f:
-                f.write(f"\n--- POST ERROR AT {datetime.now()} ---\n")
-                f.write(f"Payload: {payload}\n")
-                traceback.print_exc(file=f)
-        except:
-            pass
+        logger.exception("Error registrando control mensual para paciente %s", id_paciente)
         raise HTTPException(status_code=400, detail=str(exc))
 
 @router.put("/pacientes/control-mensual/{id_control}")
@@ -531,15 +525,7 @@ def actualizar_control_mensual(
         exito = caso_uso.actualizar_control_mensual(id_control, payload)
         return {"success": exito, "message": "Control actualizado correctamente"}
     except Exception as exc:
-        import traceback
-        from datetime import datetime
-        try:
-            with open(r"C:\Users\mirya\.gemini\antigravity\brain\ba418634-c7f5-4b41-9f80-d868b237ea53\backend_error.log", "a", encoding="utf-8") as f:
-                f.write(f"\n--- PUT ERROR AT {datetime.now()} ---\n")
-                f.write(f"Payload: {payload}\n")
-                traceback.print_exc(file=f)
-        except:
-            pass
+        logger.exception("Error actualizando control mensual %s", id_control)
         raise HTTPException(status_code=400, detail=str(exc))
 
 @router.put("/pacientes/{id_paciente}/expediente-maestro")
@@ -554,7 +540,6 @@ def actualizar_expediente_maestro(
             id_paciente,
             payload.model_dump(mode="json"),
         )
-        print("PAYLOAD RECEIVED:", payload.model_dump(mode="json"))
         return {"success": exito, "message": "Expediente actualizado correctamente"}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -566,7 +551,6 @@ def registro_paciente_integral(
     caso_uso: CasoUsoGestionarPacientes = Depends(obtener_caso_uso_gestionar_pacientes),
 ):
     try:
-        print("PAYLOAD RECEIVED:", payload.model_dump(mode="json"))
         resultado = caso_uso.registrar_nuevo_paciente(
             payload.model_dump(mode="json"),
             id_usuario_creador=user.user_id,

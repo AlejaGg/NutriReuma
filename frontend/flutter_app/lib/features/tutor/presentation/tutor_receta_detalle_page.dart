@@ -206,7 +206,7 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 10,
               offset: const Offset(0, 4))
         ],
@@ -331,17 +331,17 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color:
-            isConsumida ? AppTema.verdeSalud.withOpacity(0.05) : Colors.white,
+            isConsumida ? AppTema.verdeSalud.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
             color: isConsumida
-                ? AppTema.verdeSalud.withOpacity(0.3)
+                ? AppTema.verdeSalud.withValues(alpha: 0.3)
                 : Colors.grey.shade200),
         boxShadow: isConsumida
             ? null
             : [
                 BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
+                    color: Colors.black.withValues(alpha: 0.03),
                     blurRadius: 10,
                     offset: const Offset(0, 4))
               ],
@@ -938,7 +938,7 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
                               horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppTema.azulPrincipal.withOpacity(0.08)
+                                ? AppTema.azulPrincipal.withValues(alpha: 0.08)
                                 : const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
@@ -1142,7 +1142,7 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
                 color: colorScheme.surfaceContainerHighest,
                 child: Icon(Icons.restaurant,
                     size: 80,
-                    color: colorScheme.onSurfaceVariant.withOpacity(0.3)),
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3)),
               ),
             const DecoratedBox(
               decoration: BoxDecoration(
@@ -1226,7 +1226,7 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 4))
         ],
@@ -1259,7 +1259,7 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 10,
               offset: const Offset(0, 4))
         ],
@@ -1327,8 +1327,9 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
 
   Widget _buildIngredientesTab(BuildContext context, Map<String, dynamic> r) {
     final List<dynamic> ing = r['ingredientes'] ?? [];
-    if (ing.isEmpty)
+    if (ing.isEmpty) {
       return const Center(child: Text("No hay ingredientes registrados."));
+    }
 
     return ListView.builder(
       padding: EdgeInsets.all(context.responsiveSpacing(AppSpacing.lg)),
@@ -1364,8 +1365,9 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
 
   Widget _buildPreparacionTab(BuildContext context, Map<String, dynamic> r) {
     final List<dynamic> pasos = r['preparacion'] ?? [];
-    if (pasos.isEmpty)
+    if (pasos.isEmpty) {
       return const Center(child: Text("No hay instrucciones registradas."));
+    }
 
     return ListView.builder(
       padding: EdgeInsets.all(context.responsiveSpacing(AppSpacing.lg)),
@@ -1413,10 +1415,10 @@ class _TutorRecetaDetallePageState extends ConsumerState<TutorRecetaDetallePage>
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                            color: AppTema.verdeSalud.withOpacity(0.05),
+                            color: AppTema.verdeSalud.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                                color: AppTema.verdeSalud.withOpacity(0.1))),
+                                color: AppTema.verdeSalud.withValues(alpha: 0.1))),
                         child: Text(
                           'Nota: ${p['nota']}',
                           style: GoogleFonts.montserrat(

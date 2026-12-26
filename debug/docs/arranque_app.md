@@ -54,12 +54,18 @@ Validacion:
 
 ## 4. Levantar frontend web (admin, medico, nutricionista)
 
-En otra terminal:
+Forma recomendada (arranca backend + web usando `backend/.env`):
+
+```powershell
+.\debug\start_web.ps1
+```
+
+O manualmente en otra terminal (reemplaza las variables desde `backend/.env`):
 
 ```powershell
 cd frontend/flutter_app
 flutter pub get
-flutter run -d chrome -t lib/main_web.dart --dart-define=SUPABASE_URL=https://yuasobxhctmukvozmrta.supabase.co --dart-define=SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1YXNvYnhoY3RtdWt2b3ptcnRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MzQ0NzksImV4cCI6MjA5MDMxMDQ3OX0.QW34PK5m-rS2espHECskp_izmocAZl_5CKN0tDtT1YM --dart-define=FASTAPI_BASE_URL=http://127.0.0.1:8000/api/v1
+flutter run -d chrome --web-port 3000 -t lib/main_web.dart --dart-define=SUPABASE_URL=<SUPABASE_URL_DE_ENV> --dart-define=SUPABASE_ANON_KEY=<SUPABASE_ANON_KEY_DE_ENV> --dart-define=FASTAPI_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
 ## 5. Levantar app tutor mobile

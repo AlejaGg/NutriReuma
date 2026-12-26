@@ -1387,7 +1387,7 @@ class _ConfiguracionMenuPageState extends ConsumerState<ConfiguracionMenuPage> {
                               });
                             }
                             await _loadAll();
-                            if (mounted) {
+                            if (hostContext.mounted) {
                               NutriSnack.show(
                                 hostContext,
                                 momento == null
@@ -1397,7 +1397,7 @@ class _ConfiguracionMenuPageState extends ConsumerState<ConfiguracionMenuPage> {
                             }
                           } catch (e) {
                             setModalState(() => isSubmitting = false);
-                            if (mounted) {
+                            if (hostContext.mounted) {
                               NutriSnack.show(
                                   hostContext, 'Error al guardar horario: $e',
                                   isError: true);
@@ -2152,7 +2152,7 @@ class _ConfiguracionMenuPageState extends ConsumerState<ConfiguracionMenuPage> {
                               setState(() {
                                 _totalReglasGlobal++;
                               });
-                              if (mounted) {
+                              if (hostContext.mounted) {
                                 NutriSnack.show(
                                   hostContext,
                                   'Combinación clínica guardada con éxito',
@@ -2169,7 +2169,7 @@ class _ConfiguracionMenuPageState extends ConsumerState<ConfiguracionMenuPage> {
                                   errorMsg = data['detail'].toString();
                                 }
                               }
-                              if (mounted) {
+                              if (hostContext.mounted) {
                                 NutriSnack.show(
                                   hostContext,
                                   errorMsg,
@@ -2275,7 +2275,9 @@ class _ConfiguracionMenuPageState extends ConsumerState<ConfiguracionMenuPage> {
                     if (ctx.mounted) Navigator.pop(ctx);
                     _loadRuleForMoment(_selectedMomento!);
                   } catch (e) {
-                    NutriSnack.show(context, "Error JSON: $e", isError: true);
+                    if (ctx.mounted) {
+                      NutriSnack.show(ctx, "Error JSON: $e", isError: true);
+                    }
                   }
                 },
                 icon: const Icon(Icons.file_upload_outlined, size: 16),

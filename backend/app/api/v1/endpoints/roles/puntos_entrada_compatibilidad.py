@@ -13,7 +13,6 @@ from app.aplicacion.nutricion.gestionar_ingredientes import CasoUsoGestionarIngr
 from app.aplicacion.clinica.gestionar_catalogos import CasoUsoGestionarCatalogos
 from app.infraestructura.repositorios.repositorio_perfil import RepositorioPerfilPostgres
 from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-from app.api.v1.simple_cache import cached
 
 router = APIRouter(tags=["Compatibilidad"])
 
@@ -37,8 +36,11 @@ def _asegurar_tabla_validacion_nutri(cur) -> None:
 @router.get("/pacientes/{id_paciente}/planes")
 def obtener_planes_paciente(
     id_paciente: str,
-    _=Depends(require_roles("admin", "nutricionista", "medico", "tutor"))
+    user: UserContext = Depends(require_roles("admin", "nutricionista", "medico", "tutor"))
 ):
+    if not any(r in user.roles for r in ("admin", "nutricionista", "medico")):
+        from app.api.v1.endpoints.roles.puntos_entrada_tutor import _verificar_acceso_tutor_paciente
+        _verificar_acceso_tutor_paciente(user, id_paciente)
     from app.infraestructura.database.db import db_cursor
     with db_cursor() as cur:
         cur.execute(
@@ -89,8 +91,19 @@ def obtener_planes_paciente(
 
 
 @router.get("/planes/{id_plan}")
-def obtener_detalle_plan(id_plan: int, _=Depends(require_roles("admin", "nutricionista", "medico", "tutor"))):
+def obtener_detalle_plan(
+    id_plan: int,
+    user: UserContext = Depends(require_roles("admin", "nutricionista", "medico", "tutor")),
+):
     from app.infraestructura.database.db import db_cursor
+    if not any(r in user.roles for r in ("admin", "nutricionista", "medico")):
+        with db_cursor() as cur:
+            cur.execute("SELECT id_paciente::text FROM interaccion.plan_nutricional WHERE id = %s LIMIT 1", (id_plan,))
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Plan no encontrado")
+        from app.api.v1.endpoints.roles.puntos_entrada_tutor import _verificar_acceso_tutor_paciente
+        _verificar_acceso_tutor_paciente(user, row[0])
     with db_cursor() as cur:
         cur.execute(
             """
@@ -369,18 +382,11 @@ def etiquetas_lista_compat(
 ):
     return caso_uso.obtener_maestro("nutricion", "etiqueta_nutricional")
 
-@router.get("/buscar-pacientes")
-def buscar_pacientes_compat(
-    q: str = Query(default=""),
-    limit: int = 50,
-    _=Depends(require_roles("admin", "medico", "nutricionista"))
-):
-    from app.infraestructura.repositorios.repositorio_paciente import RepositorioPacientePostgres
-    repo = RepositorioPacientePostgres()
-    return repo.buscar_pacientes(q, limit)
-
 @router.get("/gestion-pacientes/buscar")
-def gestion_pacientes_buscar_compat(q: str = Query(default="")):
+def gestion_pacientes_buscar_compat(
+    q: str = Query(default=""),
+    _=Depends(require_roles("admin", "medico", "nutricionista")),
+):
     from app.infraestructura.repositorios.repositorio_paciente import RepositorioPacientePostgres
     repo = RepositorioPacientePostgres()
     return repo.buscar_pacientes(q, 50)
@@ -422,7 +428,6 @@ def obtener_estadisticas_reglas_nutricionales(
     return repo.obtener_estadisticas_nutricionales()
 
 @router.get("/reglas-nutricionales/form-data")
-@cached(ttl=30)
 def reglas_form_data_compat(
     compact: bool = Query(default=False, description="Si true, devuelve solo metadatos ligeros para carga inicial"),
     _=Depends(require_roles("admin", "nutricionista"))
@@ -1081,145 +1086,3 @@ def listar_etiquetas_compat(
     from app.infraestructura.repositorios.repositorio_perfil import RepositorioPerfilPostgres
     repo = RepositorioPerfilPostgres()
     return repo.obtener_catalogo("nutricion", "etiqueta_nutricional")
-
-@router.get("/crud/momentos")
-def listar_momentos_comida_compat():
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    return repo.listar_momentos_comida()
-
-@router.get("/crud/tipos-plato")
-def listar_tipos_plato_compat():
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    return repo.listar_tipos_plato()
-
-@router.get("/crud/recetas/metadatos")
-def obtener_metadatos_recetas_compat(
-    _=Depends(require_roles("admin", "nutricionista"))
-):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    return repo.obtener_estadisticas_recetas()
-
-@router.get("/crud/recetas")
-def crud_recetas_compat(
-    q: str = Query(default=""),
-    limit: int = Query(default=12),
-    offset: int = Query(default=0),
-    id_momento: int = Query(default=None),
-    id_tipo_plato: int = Query(default=None),
-    include_total: bool = Query(default=False),
-):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    items = repo.listar_recetas(
-        consulta=q,
-        limite=limit,
-        offset=offset,
-        id_momento=id_momento,
-        id_tipo_plato=id_tipo_plato,
-    )
-    if include_total:
-        return {
-            "items": items,
-            "total": repo.contar_recetas(
-                consulta=q,
-                id_momento=id_momento,
-                id_tipo_plato=id_tipo_plato,
-            ),
-        }
-    return items
-
-@router.get("/crud/recetas/{id_receta}")
-def obtener_receta_detalle_completo(id_receta: int, id_paciente: Optional[str] = None):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    res = repo.obtener_detalle_completo(id_receta, id_paciente)
-    if not res:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Receta no encontrada")
-    return res
-
-
-@router.post("/crud/recetas")
-def guardar_receta_completa(payload: dict):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    import traceback
-    import sys
-    import json
-    repo = RepositorioRecetaPostgres()
-    try:
-        id_receta = repo.guardar_receta(payload)
-        return {
-            "success": True,
-            "id": id_receta,
-            "estado": "APTA_REUMATICA",
-            "permitir_guardado": True,
-            "mostrar_motivo": False,
-        }
-    except Exception as e:
-        raw_msg = str(e)
-        if raw_msg.startswith("__REUMA_BLOCK__"):
-            try:
-                violaciones = json.loads(raw_msg.replace("__REUMA_BLOCK__", "", 1))
-            except Exception:
-                violaciones = [raw_msg.replace("__REUMA_BLOCK__", "", 1)]
-            raise HTTPException(
-                status_code=422,
-                detail={
-                    "success": False,
-                    "estado": "NO_APTA_REUMATICA",
-                    "permitir_guardado": False,
-                    "mostrar_motivo": True,
-                    "motivos": violaciones,
-                    "opciones": ["DESCARTAR_RECETA", "CAMBIAR_INGREDIENTE"],
-                },
-            )
-        error_msg = f"Error guardando receta: {raw_msg}"
-        print(error_msg, file=sys.stderr)
-        traceback.print_exc(file=sys.stderr)
-        raise HTTPException(status_code=400, detail=error_msg)
-
-@router.delete("/crud/recetas/{id_receta}")
-def eliminar_receta_completa(id_receta: int):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    exito = repo.eliminar_receta(id_receta)
-    return {"success": exito}
-
-@router.patch("/crud/ingredientes/{id_ingrediente}/estado")
-def cambiar_estado_ingrediente_compat(id_ingrediente: int, payload: dict):
-    from app.infraestructura.repositorios.repositorio_ingrediente import RepositorioIngredientePostgres
-    repo = RepositorioIngredientePostgres()
-    exito = repo.cambiar_estado_ingrediente(id_ingrediente, payload.get("activa", True))
-    return {"success": exito}
-
-@router.patch("/crud/recetas/{id_receta}/estado")
-def cambiar_estado_receta_compat(id_receta: int, payload: dict):
-    from app.infraestructura.repositorios.repositorio_receta import RepositorioRecetaPostgres
-    repo = RepositorioRecetaPostgres()
-    exito = repo.cambiar_estado_receta(id_receta, payload.get("activa", True))
-    return {"success": exito}
-
-@router.post("/crud/recetas/{id_receta}/etiquetas/{id_etiqueta}")
-def asignar_etiqueta_receta(id_receta: int, id_etiqueta: int):
-    """Vincula una etiqueta nutricional a una receta."""
-    from app.infraestructura.database.db import db_cursor
-    with db_cursor() as cur:
-        cur.execute(
-            "INSERT INTO nutricion.receta_etiqueta (id_receta, id_etiqueta) VALUES (%s, %s) ON CONFLICT DO NOTHING",
-            (id_receta, id_etiqueta)
-        )
-        return {"success": True}
-
-@router.delete("/crud/recetas/{id_receta}/etiquetas/{id_etiqueta}")
-def desvincular_etiqueta_receta(id_receta: int, id_etiqueta: int):
-    """Desvincula una etiqueta nutricional de una receta."""
-    from app.infraestructura.database.db import db_cursor
-    with db_cursor() as cur:
-        cur.execute(
-            "DELETE FROM nutricion.receta_etiqueta WHERE id_receta = %s AND id_etiqueta = %s",
-            (id_receta, id_etiqueta)
-        )
-        return {"success": True}

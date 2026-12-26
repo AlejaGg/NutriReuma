@@ -442,7 +442,7 @@ class _IngredienteFormPageState extends ConsumerState<IngredienteFormPage> {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.02),
+                color: Colors.black.withValues(alpha: 0.02),
                 blurRadius: 10,
                 offset: const Offset(0, 4))
           ],
@@ -540,7 +540,7 @@ class _IngredienteFormPageState extends ConsumerState<IngredienteFormPage> {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppTema.azulPrincipal)),
-                        backgroundColor: AppTema.azulPrincipal.withOpacity(0.1),
+                        backgroundColor: AppTema.azulPrincipal.withValues(alpha: 0.1),
                         deleteIcon: const Icon(Icons.close_rounded,
                             size: 14, color: AppTema.azulPrincipal),
                         onDeleted: () => setState(
@@ -567,11 +567,11 @@ class _IngredienteFormPageState extends ConsumerState<IngredienteFormPage> {
                   child: TextField(
                     controller: _tagSearchCtrl,
                     style: GoogleFonts.inter(fontSize: 13),
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       hintText: "Buscar y agregar etiquetas...",
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                      prefixIcon: Icon(Icons.search_rounded, size: 18),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
+                      contentPadding: EdgeInsets.symmetric(
                           horizontal: 16, vertical: 14),
                     ),
                     onChanged: (v) {
@@ -593,7 +593,7 @@ class _IngredienteFormPageState extends ConsumerState<IngredienteFormPage> {
                   Material(
                     color: Colors.transparent,
                     elevation: 10,
-                    shadowColor: Colors.black.withOpacity(0.1),
+                    shadowColor: Colors.black.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       margin: const EdgeInsets.only(top: 4),
@@ -644,7 +644,7 @@ class _IngredienteFormPageState extends ConsumerState<IngredienteFormPage> {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTema.azulPrincipal.withOpacity(0.2)),
+        border: Border.all(color: AppTema.azulPrincipal.withValues(alpha: 0.2)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

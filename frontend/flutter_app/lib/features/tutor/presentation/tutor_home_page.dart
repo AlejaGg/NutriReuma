@@ -10,14 +10,7 @@ import 'tutor_recetas_page.dart';
 import 'tutor_compras_page.dart';
 import 'tutor_gustos_page.dart';
 import 'onboarding_gustos_page.dart';
-import 'widgets/generar_plan_automatico_modal.dart';
 import 'widgets/tutor_home_widgets.dart';
-import '../data/seguimiento_provider.dart'
-    show
-        subgruposGustosProvider,
-        momentosComidaProvider,
-        tiposPlatoProvider,
-        recetasSegurasInicialesProvider;
 
 class TutorHomePage extends ConsumerStatefulWidget {
   const TutorHomePage({super.key});
@@ -239,7 +232,7 @@ class _TutorHomePageState extends ConsumerState<TutorHomePage>
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFF0171BB).withOpacity(0.08),
+          indicatorColor: const Color(0xFF0171BB).withValues(alpha: 0.08),
           surfaceTintColor: Colors.transparent,
           height: context.responsiveValue(mobile: 80, tablet: 90),
           iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -312,7 +305,7 @@ class _TutorHomePageState extends ConsumerState<TutorHomePage>
                       child: FadeTransition(
                           opacity: _selectorController,
                           child:
-                              Container(color: Colors.black.withOpacity(0.1)))),
+                              Container(color: Colors.black.withValues(alpha: 0.1)))),
                   Positioned(
                     width: 280,
                     child: CompositedTransformFollower(
@@ -356,13 +349,13 @@ class _TutorHomePageState extends ConsumerState<TutorHomePage>
                                                   size: 16,
                                                   color: colorScheme.primary),
                                               const SizedBox(width: 8),
-                                              Text(
+                                              const Text(
                                                 "CAMBIAR PACIENTE",
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w800,
                                                   color:
-                                                      const Color(0xFF64748B),
+                                                      Color(0xFF64748B),
                                                   letterSpacing: 0.8,
                                                 ),
                                               ),
@@ -462,10 +455,10 @@ class _TutorHomePageState extends ConsumerState<TutorHomePage>
                   color: const Color(0xFFF0F9FF),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                      color: colorScheme.primary.withOpacity(0.2), width: 1.2),
+                      color: colorScheme.primary.withValues(alpha: 0.2), width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: colorScheme.primary.withOpacity(0.06),
+                      color: colorScheme.primary.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),

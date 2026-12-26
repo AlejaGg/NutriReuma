@@ -45,17 +45,19 @@ class _IngredienteDetallePageState
     try {
       final repo = ref.read(inteligenciaRepositoryProvider);
       final res = await repo.obtenerIngredienteDetalle(widget.idIngrediente);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _data = res;
           _loading = false;
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = e.toString();
           _loading = false;
         });
+      }
     }
   }
 
@@ -96,9 +98,10 @@ class _IngredienteDetallePageState
   }
 
   Widget _buildBody() {
-    if (_loading)
+    if (_loading) {
       return const Center(
           child: NutriLoading(mensaje: "Consultando base nutricional..."));
+    }
 
     if (_error != null || _data == null) {
       return Center(
@@ -179,7 +182,7 @@ class _IngredienteDetallePageState
       decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.black.withOpacity(0.05))),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.05))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -324,7 +327,7 @@ class _IngredienteDetallePageState
           decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.black.withOpacity(0.05))),
+              border: Border.all(color: Colors.black.withValues(alpha: 0.05))),
           child: ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -380,7 +383,7 @@ class _IngredienteDetallePageState
                 fontWeight: FontWeight.bold,
                 fontSize: 13)),
         style: TextButton.styleFrom(
-            backgroundColor: Colors.redAccent.withOpacity(0.05),
+            backgroundColor: Colors.redAccent.withValues(alpha: 0.05),
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16))),
@@ -413,6 +416,7 @@ class _IngredienteDetallePageState
         await repo.eliminarIngrediente(widget.idIngrediente);
         widget.onBack();
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Error al eliminar: $e"),
             backgroundColor: Colors.red));
@@ -446,7 +450,7 @@ class _IngredienteDetallePageState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(10)),
       child: Text(label,
           style: GoogleFonts.montserrat(
@@ -464,7 +468,7 @@ class _IngredienteDetallePageState
       decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.black.withOpacity(0.05))),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.05))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -500,7 +504,7 @@ class _IngredienteDetallePageState
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-              color: color.withOpacity(0.1), shape: BoxShape.circle),
+              color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
           child: Icon(icon, color: color, size: 24),
         ),
         const SizedBox(height: 12),
